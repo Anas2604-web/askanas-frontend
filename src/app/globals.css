@@ -1,0 +1,39 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --ink: #0F1115;
+  --bone: #F6F4EE;
+  --indigo: #5C6BC4;
+  --grey: #8A8578;
+  --surface: #1B1E24;
+  --surface-2: #22262E;
+  --hairline: rgba(246, 244, 238, 0.10);
+
+  --font-display: 'Instrument Serif', serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+[data-theme='light'] {
+  --ink: #F6F4EE;
+  --bone: #181A1F;
+  --indigo: #4A57A8;
+  --grey: #6B6558;
+  --surface: #FFFFFF;
+  --surface-2: #EDEAE2;
+  --hairline: rgba(15, 17, 21, 0.10);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background: var(--ink);
+  color: var(--bone);
+  font-family: var(--font-body);
+  transition: background 0.3s ease, color 0.3s ease;
+}
