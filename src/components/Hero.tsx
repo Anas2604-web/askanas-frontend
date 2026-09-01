@@ -140,7 +140,7 @@ export function Hero({ onEnter }: { onEnter: () => void }) {
           animationDelay: '1.15s',
         }}
       >
-        Not a portfolio you scroll — one you talk to. Ask about the projects, the architecture,
+        Not a portfolio you scroll - one you talk to. Ask about the projects, the architecture,
         or the decisions behind them.
       </p>
 
