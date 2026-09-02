@@ -55,7 +55,12 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
             const res = await fetch(`${API_URL}/chat`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ question }),
+                body: JSON.stringify({
+                    question,
+                    history: messages
+                        .filter((m) => m.role === 'user' || m.role === 'agent')
+                        .map((m) => ({ role: m.role === 'agent' ? 'assistant' : 'user', content: m.content })),
+                }),
             });
 
             if (!res.ok) throw new Error(`Request failed: ${res.status}`);
@@ -122,6 +127,19 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
                     >
                         ← back
                     </button>
+                    <a
+                        href="/Resume.pdf"
+                        download
+                        style={{
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: 13,
+                        color: 'var(--indigo)',
+                        textDecoration: 'none',
+                    }}
+                        >
+                        ↓ resume
+                    </a>
+
                     <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--grey)' }}>
             {loading ? 'askanas — thinking…' : 'askanas — ready'}
           </span>
