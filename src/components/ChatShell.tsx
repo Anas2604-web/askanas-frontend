@@ -4,6 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import { useState, useEffect, useRef } from 'react';
+import { posthog } from '@/lib/posthog';
 import { ConstellationAvatar } from './ConstellationAvatar';
 
 export type Trace = {
@@ -54,6 +55,11 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
         setMessages((prev) => [...prev, userMsg, { id: agentMsgId, role: 'agent', content: '' }]);
         setInput('');
         setLoading(true);
+
+        posthog.capture('chat_question_asked', {
+            question,
+            is_suggested_prompt: SUGGESTED_PROMPTS.includes(question),
+        });
 
         try {
             const res = await fetch(`${API_URL}/chat/stream`, {
@@ -158,6 +164,7 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
                     <a
                             href="/Resume.pdf"
                             download
+                            onClick={() => posthog.capture('resume_downloaded')}
                             style={{
                             fontFamily: 'var(--font-mono)',
                             fontSize: 13,
