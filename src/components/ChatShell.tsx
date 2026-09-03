@@ -27,8 +27,6 @@ const SEED_MESSAGES: ChatMessage[] = [
     },
 ];
 
-// Hardcoded suggested prompts — shown as clickable chips when chat is empty.
-// Matches the deterministic list_projects path on the backend for instant, reliable answers.
 const SUGGESTED_PROMPTS = [
     "Who's Anas and why should we hire him?",
     'What projects has Anas built?',
@@ -47,12 +45,13 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
         if (!question.trim() || loading) return;
 
         const userMsg: ChatMessage = { id: crypto.randomUUID(), role: 'user', content: question };
-        setMessages((prev) => [...prev, userMsg]);
+        const agentMsgId = crypto.randomUUID();
+        setMessages((prev) => [...prev, userMsg, { id: agentMsgId, role: 'agent', content: '' }]);
         setInput('');
         setLoading(true);
 
         try {
-            const res = await fetch(`${API_URL}/chat`, {
+            const res = await fetch(`${API_URL}/chat/stream`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -63,25 +62,42 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
                 }),
             });
 
-            if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+            if (!res.ok || !res.body) throw new Error(`Request failed: ${res.status}`);
 
-            const data = await res.json();
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
 
-            const agentMsg: ChatMessage = {
-                id: crypto.randomUUID(),
-                role: 'agent',
-                content: data.answer,
-            };
-            setMessages((prev) => [...prev, agentMsg]);
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split('\n\n');
+                buffer = lines.pop() || '';
+
+                for (const line of lines) {
+                    if (!line.startsWith('data: ')) continue;
+                    const payload = line.slice(6);
+                    if (payload === '[DONE]') continue;
+
+                    const { chunk } = JSON.parse(payload);
+                    setMessages((prev) =>
+                        prev.map((m) =>
+                            m.id === agentMsgId ? { ...m, content: m.content + chunk } : m
+                        )
+                    );
+                }
+            }
         } catch (err) {
-            const errorMsg: ChatMessage = {
-                id: crypto.randomUUID(),
-                role: 'agent',
-                content:
-                    "Sorry — I couldn't reach the backend just now. Make sure the server's running and try again.",
-            };
-            setMessages((prev) => [...prev, errorMsg]);
-            console.error('Chat request failed:', err);
+            setMessages((prev) =>
+                prev.map((m) =>
+                    m.id === agentMsgId
+                        ? { ...m, content: "Sorry — I couldn't reach the backend just now. Make sure the server's running and try again." }
+                        : m
+                )
+            );
+            console.error('Chat stream failed:', err);
         } finally {
             setLoading(false);
         }
@@ -127,205 +143,179 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
                     >
                         ← back
                     </button>
-                    <a
-                        href="/Resume.pdf"
-                        download
-                        style={{
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: 13,
-                        color: 'var(--indigo)',
-                        textDecoration: 'none',
-                    }}
-                        >
-                        ↓ resume
+
+                    <a href="/Resume.pdf"
+                       download
+                       style={{
+                       fontFamily: 'var(--font-mono)',
+                       fontSize: 13,
+                       color: 'var(--indigo)',
+                       textDecoration: 'none',
+                         }}
+                    >
+                    ↓ resume
                     </a>
 
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--grey)' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--grey)' }}>
             {loading ? 'askanas — thinking…' : 'askanas — ready'}
           </span>
+            </div>
+
+            <div
+                style={{
+                    flex: 1,
+                    overflowY: 'auto',
+                    padding: '32px 4px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 22,
+                }}
+            >
+                <div style={{ marginBottom: 6 }}>
+                    <ConstellationAvatar mini />
                 </div>
 
-                <div
-                    style={{
-                        flex: 1,
-                        overflowY: 'auto',
-                        padding: '32px 4px',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 22,
-                    }}
-                >
-                    <div style={{ marginBottom: 6 }}>
-                        <ConstellationAvatar mini />
-                    </div>
-
-                    {messages.map((m) => (
+                {messages.map((m) => (
+                    <div
+                        key={m.id}
+                        style={{
+                            maxWidth: '78%',
+                            alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
+                        }}
+                    >
                         <div
-                            key={m.id}
                             style={{
-                                maxWidth: '78%',
-                                alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
+                                fontFamily: 'var(--font-mono)',
+                                fontSize: 11,
+                                color: 'var(--grey)',
+                                marginBottom: 6,
+                                textAlign: m.role === 'user' ? 'right' : 'left',
                             }}
                         >
-                            <div
-                                style={{
-                                    fontFamily: 'var(--font-mono)',
-                                    fontSize: 11,
-                                    color: 'var(--grey)',
-                                    marginBottom: 6,
-                                    textAlign: m.role === 'user' ? 'right' : 'left',
-                                }}
-                            >
-                                {m.role === 'user' ? 'you' : 'askanas'}
-                            </div>
-                            <div
-                                style={{
-                                    fontSize: 15,
-                                    lineHeight: 1.65,
-                                    padding: '14px 18px',
-                                    borderRadius: 14,
-                                    background: m.role === 'user' ? 'var(--indigo)' : 'var(--surface)',
-                                    color: m.role === 'user' ? 'var(--ink)' : 'var(--bone)',
-                                    fontWeight: m.role === 'user' ? 500 : 400,
-                                    border: m.role === 'agent' ? '1px solid var(--hairline)' : 'none',
-                                    whiteSpace: 'pre-wrap',
-                                }}
-                            >
+                            {m.role === 'user' ? 'you' : 'askanas'}
+                        </div>
+                        <div
+                            style={{
+                                fontSize: 15,
+                                lineHeight: 1.65,
+                                padding: '14px 18px',
+                                borderRadius: 14,
+                                background: m.role === 'user' ? 'var(--indigo)' : 'var(--surface)',
+                                color: m.role === 'user' ? 'var(--ink)' : 'var(--bone)',
+                                fontWeight: m.role === 'user' ? 500 : 400,
+                                border: m.role === 'agent' ? '1px solid var(--hairline)' : 'none',
+                            }}
+                        >
+                            <div className="agent-markdown">
                                 <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
                                     {m.content}
                                 </ReactMarkdown>
                             </div>
-
-                            {m.trace && (
-                                <div
-                                    style={{
-                                        fontFamily: 'var(--font-mono)',
-                                        fontSize: 11.5,
-                                        color: 'var(--grey)',
-                                        background: 'var(--surface-2)',
-                                        border: '1px solid var(--hairline)',
-                                        borderRadius: 10,
-                                        padding: '10px 14px',
-                                        marginTop: 8,
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        gap: 4,
-                                    }}
-                                >
-                                    {m.trace.retrievedFrom && (
-                                        <span>
-                      <span style={{ color: 'var(--indigo)' }}>retrieved</span> —{' '}
-                                            {m.trace.retrievedFrom}
-                    </span>
-                                    )}
-                                    {m.trace.groundedness !== undefined && (
-                                        <span>
-                      <span style={{ color: 'var(--indigo)' }}>groundedness</span> —{' '}
-                                            {m.trace.groundedness}
-                    </span>
-                                    )}
-                                </div>
-                            )}
                         </div>
-                    ))}
 
-                    {loading && (
-                        <div style={{ alignSelf: 'flex-start', maxWidth: '78%' }}>
+                        {m.trace && (
                             <div
                                 style={{
                                     fontFamily: 'var(--font-mono)',
-                                    fontSize: 11,
+                                    fontSize: 11.5,
                                     color: 'var(--grey)',
-                                    marginBottom: 6,
+                                    background: 'var(--surface-2)',
+                                    border: '1px solid var(--hairline)',
+                                    borderRadius: 10,
+                                    padding: '10px 14px',
+                                    marginTop: 8,
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: 4,
                                 }}
                             >
-                                askanas
+                                {m.trace.retrievedFrom && (
+                                    <span>
+                      <span style={{ color: 'var(--indigo)' }}>retrieved</span> —{' '}
+                                        {m.trace.retrievedFrom}
+                    </span>
+                                )}
+                                {m.trace.groundedness !== undefined && (
+                                    <span>
+                      <span style={{ color: 'var(--indigo)' }}>groundedness</span> —{' '}
+                                        {m.trace.groundedness}
+                    </span>
+                                )}
                             </div>
-                            <div
+                        )}
+                    </div>
+                ))}
+
+                {showSuggestions && !loading && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
+                        {SUGGESTED_PROMPTS.map((prompt) => (
+                            <button
+                                key={prompt}
+                                onClick={() => sendMessage(prompt)}
                                 style={{
-                                    fontSize: 15,
-                                    padding: '14px 18px',
-                                    borderRadius: 14,
+                                    fontFamily: 'var(--font-mono)',
+                                    fontSize: 12.5,
+                                    color: 'var(--indigo)',
                                     background: 'var(--surface)',
                                     border: '1px solid var(--hairline)',
-                                    color: 'var(--grey)',
+                                    borderRadius: 20,
+                                    padding: '8px 14px',
+                                    cursor: 'pointer',
                                 }}
                             >
-                                thinking…
-                            </div>
-                        </div>
-                    )}
+                                {prompt}
+                            </button>
+                        ))}
+                    </div>
+                )}
+            </div>
 
-                    {showSuggestions && !loading && (
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
-                            {SUGGESTED_PROMPTS.map((prompt) => (
-                                <button
-                                    key={prompt}
-                                    onClick={() => sendMessage(prompt)}
-                                    style={{
-                                        fontFamily: 'var(--font-mono)',
-                                        fontSize: 12.5,
-                                        color: 'var(--indigo)',
-                                        background: 'var(--surface)',
-                                        border: '1px solid var(--hairline)',
-                                        borderRadius: 20,
-                                        padding: '8px 14px',
-                                        cursor: 'pointer',
-                                    }}
-                                >
-                                    {prompt}
-                                </button>
-                            ))}
-                        </div>
-                    )}
-                </div>
-
-                <div style={{ padding: '20px 4px 28px', borderTop: '1px solid var(--hairline)' }}>
-                    <div
+            <div style={{ padding: '20px 4px 28px', borderTop: '1px solid var(--hairline)' }}>
+                <div
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 12,
+                        background: 'var(--surface)',
+                        border: '1px solid var(--hairline)',
+                        borderRadius: 12,
+                        padding: '12px 16px',
+                    }}
+                >
+                    <input
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                        placeholder="Ask about a project, a decision, or how something works…"
+                        disabled={loading}
                         style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 12,
-                            background: 'var(--surface)',
-                            border: '1px solid var(--hairline)',
-                            borderRadius: 12,
-                            padding: '12px 16px',
+                            flex: 1,
+                            background: 'none',
+                            border: 'none',
+                            outline: 'none',
+                            color: 'var(--bone)',
+                            fontFamily: 'var(--font-body)',
+                            fontSize: 15,
+                        }}
+                    />
+                    <button
+                        onClick={handleSend}
+                        disabled={loading}
+                        style={{
+                            fontFamily: 'var(--font-mono)',
+                            fontSize: 12,
+                            color: 'var(--indigo)',
+                            background: 'none',
+                            border: 'none',
+                            cursor: loading ? 'default' : 'pointer',
+                            opacity: loading ? 0.5 : 1,
                         }}
                     >
-                        <input
-                            value={input}
-                            onChange={(e) => setInput(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                            placeholder="Ask about a project, a decision, or how something works…"
-                            disabled={loading}
-                            style={{
-                                flex: 1,
-                                background: 'none',
-                                border: 'none',
-                                outline: 'none',
-                                color: 'var(--bone)',
-                                fontFamily: 'var(--font-body)',
-                                fontSize: 15,
-                            }}
-                        />
-                        <button
-                            onClick={handleSend}
-                            disabled={loading}
-                            style={{
-                                fontFamily: 'var(--font-mono)',
-                                fontSize: 12,
-                                color: 'var(--indigo)',
-                                background: 'none',
-                                border: 'none',
-                                cursor: loading ? 'default' : 'pointer',
-                                opacity: loading ? 0.5 : 1,
-                            }}
-                        >
-                            send →
-                        </button>
-                    </div>
+                        send →
+                    </button>
                 </div>
             </div>
-        </section>
-    );
+        </div>
+</section>
+);
 }
