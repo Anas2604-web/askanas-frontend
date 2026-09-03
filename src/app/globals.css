@@ -177,3 +177,32 @@ body {
 .message-bubble .bubble-content {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
+
+/* smooth scroll container */
+.chat-scroll-area {
+  scroll-behavior: smooth;
+}
+
+/* subtle fade-in per text block as it streams */
+.markdown-content p,
+.markdown-content li {
+  animation: textReveal 0.15s ease-out;
+}
+@keyframes textReveal {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+
+/* blinking cursor at end of streaming message */
+.streaming-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: var(--indigo);
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  animation: blink 0.8s step-start infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}

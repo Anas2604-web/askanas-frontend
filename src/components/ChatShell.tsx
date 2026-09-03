@@ -3,7 +3,7 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { ConstellationAvatar } from './ConstellationAvatar';
 
 export type Trace = {
@@ -40,6 +40,11 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
     const [messages, setMessages] = useState<ChatMessage[]>(SEED_MESSAGES);
     const [input, setInput] = useState('');
     const [loading, setLoading] = useState(false);
+    const scrollRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
+    }, [messages]);
 
     async function sendMessage(question: string) {
         if (!question.trim() || loading) return;
@@ -93,7 +98,11 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
             setMessages((prev) =>
                 prev.map((m) =>
                     m.id === agentMsgId
-                        ? { ...m, content: "Sorry — I couldn't reach the backend just now. Make sure the server's running and try again." }
+                        ? {
+                            ...m,
+                            content:
+                                "Sorry — I couldn't reach the backend just now. Make sure the server's running and try again.",
+                        }
                         : m
                 )
             );
@@ -108,6 +117,7 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
     }
 
     const showSuggestions = messages.length === 1;
+    const lastMessageId = messages[messages.length - 1]?.id;
 
     return (
         <section
@@ -121,6 +131,7 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
             }}
         >
             <div style={{ width: '100%', display: 'flex', flexDirection: 'column', height: '100vh' }}>
+
                 <div
                     style={{
                         display: 'flex',
@@ -144,24 +155,27 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
                         ← back
                     </button>
 
-                    <a href="/Resume.pdf"
-                       download
-                       style={{
-                       fontFamily: 'var(--font-mono)',
-                       fontSize: 13,
-                       color: 'var(--indigo)',
-                       textDecoration: 'none',
-                         }}
+                    <a
+                            href="/Resume.pdf"
+                            download
+                            style={{
+                            fontFamily: 'var(--font-mono)',
+                            fontSize: 13,
+                            color: 'var(--indigo)',
+                            textDecoration: 'none',
+                }}
                     >
                     ↓ resume
-                    </a>
+                </a>
 
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--grey)' }}>
-            {loading ? 'askanas — thinking…' : 'askanas — ready'}
-          </span>
+                        {loading ? 'askanas — thinking…' : 'askanas — ready'}
+                    </span>
             </div>
 
             <div
+                ref={scrollRef}
+                className="chat-scroll-area"
                 style={{
                     flex: 1,
                     overflowY: 'auto',
@@ -178,6 +192,7 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
                 {messages.map((m) => (
                     <div
                         key={m.id}
+                        className="message-bubble"
                         style={{
                             maxWidth: '78%',
                             alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
@@ -194,7 +209,9 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
                         >
                             {m.role === 'user' ? 'you' : 'askanas'}
                         </div>
+
                         <div
+                            className="bubble-content"
                             style={{
                                 fontSize: 15,
                                 lineHeight: 1.65,
@@ -206,11 +223,22 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
                                 border: m.role === 'agent' ? '1px solid var(--hairline)' : 'none',
                             }}
                         >
-                            <div className="agent-markdown">
-                                <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
-                                    {m.content}
-                                </ReactMarkdown>
-                            </div>
+                            {m.role === 'agent' && m.content === '' && loading ? (
+                                <span>
+                                        <span className="typing-dot" />
+                                        <span className="typing-dot" />
+                                        <span className="typing-dot" />
+                                    </span>
+                            ) : (
+                                <div className="markdown-content">
+                                    <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+                                        {m.content}
+                                    </ReactMarkdown>
+                                    {m.id === lastMessageId && m.role === 'agent' && loading && (
+                                        <span className="streaming-cursor" />
+                                    )}
+                                </div>
+                            )}
                         </div>
 
                         {m.trace && (
@@ -231,15 +259,15 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
                             >
                                 {m.trace.retrievedFrom && (
                                     <span>
-                      <span style={{ color: 'var(--indigo)' }}>retrieved</span> —{' '}
+                                            <span style={{ color: 'var(--indigo)' }}>retrieved</span> —{' '}
                                         {m.trace.retrievedFrom}
-                    </span>
+                                        </span>
                                 )}
                                 {m.trace.groundedness !== undefined && (
                                     <span>
-                      <span style={{ color: 'var(--indigo)' }}>groundedness</span> —{' '}
+                                            <span style={{ color: 'var(--indigo)' }}>groundedness</span> —{' '}
                                         {m.trace.groundedness}
-                    </span>
+                                        </span>
                                 )}
                             </div>
                         )}
@@ -251,6 +279,7 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
                         {SUGGESTED_PROMPTS.map((prompt) => (
                             <button
                                 key={prompt}
+                                className="suggestion-chip"
                                 onClick={() => sendMessage(prompt)}
                                 style={{
                                     fontFamily: 'var(--font-mono)',
@@ -272,6 +301,7 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
 
             <div style={{ padding: '20px 4px 28px', borderTop: '1px solid var(--hairline)' }}>
                 <div
+                    className="chat-input-row"
                     style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -299,6 +329,7 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
                         }}
                     />
                     <button
+                        className="send-btn"
                         onClick={handleSend}
                         disabled={loading}
                         style={{
@@ -315,6 +346,7 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
                     </button>
                 </div>
             </div>
+
         </div>
 </section>
 );
