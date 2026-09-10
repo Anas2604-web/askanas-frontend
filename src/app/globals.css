@@ -79,7 +79,6 @@ body {
   color: var(--grey);
 }
 
-/* fix: was .agent-markdown in ChatShell.tsx, now aligned */
 .markdown-content code {
   font-family: var(--font-mono);
   font-size: 13px;
@@ -115,7 +114,6 @@ body {
   font-weight: 600;
 }
 
-/* wide tables scroll instead of breaking layout on mobile */
 .markdown-content {
   overflow-x: auto;
 }
@@ -205,4 +203,36 @@ body {
 }
 @keyframes blink {
   50% { opacity: 0; }
+}
+
+/* ===== Mobile responsiveness fixes ===== */
+@media (max-width: 480px) {
+  .markdown-content table {
+    font-size: 12px;
+  }
+
+  .markdown-content pre {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+
+  .markdown-content th,
+  .markdown-content td {
+    padding: 6px 8px;
+    font-size: 12.5px;
+  }
+
+  .message-bubble {
+    max-width: 90% !important;
+  }
+
+  .bubble-content {
+    padding: 12px 14px !important;
+    font-size: 14.5px !important;
+  }
+
+  .suggestion-chip {
+    font-size: 12px !important;
+    padding: 7px 12px !important;
+  }
 }

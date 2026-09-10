@@ -134,6 +134,7 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
                 margin: '0 auto',
                 width: '100%',
                 minHeight: '100vh',
+                padding: '0 12px',
             }}
         >
             <div style={{ width: '100%', display: 'flex', flexDirection: 'column', height: '100vh' }}>
@@ -201,7 +202,7 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
                         key={m.id}
                         className="message-bubble"
                         style={{
-                            maxWidth: '78%',
+                            maxWidth: '85%',
                             alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
                         }}
                     >
@@ -220,7 +221,7 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
                         <div
                             className="bubble-content"
                             style={{
-                                fontSize: 15,
+                                fontSize: 16,
                                 lineHeight: 1.65,
                                 padding: '14px 18px',
                                 borderRadius: 14,
