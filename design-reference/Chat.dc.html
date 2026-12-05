@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AskAnas — Chat</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&amp;family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;family=Manrope:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#F3EEE3}
+a{color:#3F6E57}a:hover{color:#12352A}
+@keyframes stepIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes blink{50%{opacity:0}}
+.st{opacity:0;animation:stepIn .5s cubic-bezier(.22,1,.36,1) forwards}
+.chip{transition:transform .2s,border-color .2s}.chip:hover{transform:translateY(-2px);border-color:#3F6E57}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}.st{opacity:1}}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; font-family: Manrope, sans-serif; color: #12352A; background: #F3EEE3; background-image: radial-gradient(circle at 15% 10%, rgba(63,110,87,.08), transparent 40%), radial-gradient(circle at 85% 90%, rgba(255,93,115,.10), transparent 40%)">
+
+<header style="position: sticky; top: 14px; z-index: 10; margin: 14px auto 0; width: calc(100% - 28px); max-width: 860px; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px 10px 18px; border-radius: 22px; background: rgba(255,255,255,.5); backdrop-filter: blur(18px) saturate(180%); -webkit-backdrop-filter: blur(18px) saturate(180%); border: 1px solid rgba(255,255,255,.75); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 8px 30px rgba(0,0,0,.06); font: 13px 'JetBrains Mono', monospace">
+<a href="Main.dc.html" style="color: #12352A; text-decoration: none">← home</a>
+<span style="display: flex; align-items: center; gap: 8px; color: #56695F"><span style="width: 8px; height: 8px; border-radius: 50%; background: #2E7D4F; animation: pulse 2s infinite"></span>askanas · ready</span>
+<a href="#" style="text-decoration: none">↓ resume</a>
+</header>
+
+<main style="flex: 1; width: 100%; max-width: 860px; margin: 0 auto; box-sizing: border-box; padding: 40px 20px 20px; display: flex; flex-direction: column; gap: 26px">
+
+<div style="display: flex; flex-direction: column; gap: 8px; max-width: 85%">
+<span style="font: 12px 'JetBrains Mono', monospace; color: #56695F">askanas</span>
+<div style="padding: 16px 20px; border-radius: 16px; background: #FFFFFF; border: 1px solid rgba(18,53,42,.08); font-size: 16px; line-height: 1.65">Hi, I'm an agent built on Anas's own projects. Ask what he's built, how something works under the hood, or why he made a technical call.</div>
+</div>
+
+<div style="align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: 85%">
+<span style="font: 12px 'JetBrains Mono', monospace; color: #56695F">you</span>
+<div style="padding: 14px 20px; border-radius: 16px; background: #3F6E57; color: #FFFFFF; font-size: 16px; font-weight: 500">How does this agent work?</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px; max-width: 92%">
+<span style="font: 12px 'JetBrains Mono', monospace; color: #56695F">askanas</span>
+
+<div aria-label="Agent steps" style="padding: 16px 18px; border-radius: 14px; background: #12352A; color: #F3EEE3; font: 12.5px/1.9 'JetBrains Mono', monospace">
+<div style="display: flex; justify-content: space-between; color: #A7B8AD; margin-bottom: 4px"><span>agent trace</span><span>2.4s</span></div>
+<div class="st" style="animation-delay: .1s"><span style="color: #7FD1A0">✓</span> input guardrail · safe</div>
+<div class="st" style="animation-delay: .5s"><span style="color: #9CC5AE">→</span> tool call · project_retrieval("agent architecture")</div>
+<div class="st" style="animation-delay: .9s"><span style="color: #9CC5AE">→</span> qdrant · 6 chunks · top score 0.71</div>
+<div class="st" style="animation-delay: 1.3s"><span style="color: #9CC5AE">→</span> writing answer</div>
+<div class="st" style="animation-delay: 1.7s"><span style="color: #7FD1A0">✓</span> output check · grounded, on topic</div>
+</div>
+
+<div style="padding: 16px 20px; border-radius: 16px; background: #FFFFFF; border: 1px solid rgba(18,53,42,.08); font-size: 16px; line-height: 1.7">
+It's a <strong style="color: #3F6E57">LangGraph ReAct agent</strong>. Your question first passes an LLM judge that blocks prompt injection and off-topic requests. Then the agent decides which tool to use: <strong style="color: #3F6E57">project_retrieval</strong> searches his documents in Qdrant, and <strong style="color: #3F6E57">list_projects</strong> returns every project when you ask for a full list. A second judge checks the answer before you see it.<span style="display: inline-block; width: 2px; height: 18px; margin-left: 3px; vertical-align: -3px; background: #3F6E57; animation: blink 1s steps(1) infinite"></span>
+</div>
+
+<div style="padding: 12px 14px; border-radius: 12px; background: #E8E1D2">
+<p style="margin: 0 0 10px; font: 11px 'JetBrains Mono', monospace; letter-spacing: .06em; color: #56695F">RETRIEVED FROM 3 SOURCES</p>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; font: 12px 'JetBrains Mono', monospace">
+<span style="display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; background: #FFFFFF"><span style="width: 7px; height: 7px; border-radius: 50%; background: #3F6E57"></span>Agentic-RAG · 0.71</span>
+<span style="display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; background: #FFFFFF"><span style="width: 7px; height: 7px; border-radius: 50%; background: #3F6E57; opacity: .7"></span>Agentic-RAG · 0.58</span>
+<span style="display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; background: #FFFFFF"><span style="width: 7px; height: 7px; border-radius: 50%; background: #3F6E57; opacity: .45"></span>Resume · 0.41</span>
+</div>
+</div>
+
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" class="chip" style="min-height: 44px; padding: 8px 14px; border-radius: 22px; border: 1px solid rgba(18,53,42,.15); background: transparent; color: #3F6E57; font: 13px 'JetBrains Mono', monospace; cursor: pointer">How are answers evaluated?</button>
+<button type="button" class="chip" style="min-height: 44px; padding: 8px 14px; border-radius: 22px; border: 1px solid rgba(18,53,42,.15); background: transparent; color: #3F6E57; font: 13px 'JetBrains Mono', monospace; cursor: pointer">Why two tools, not one?</button>
+<button type="button" class="chip" style="min-height: 44px; padding: 8px 14px; border-radius: 22px; border: 1px solid rgba(18,53,42,.15); background: transparent; color: #3F6E57; font: 13px 'JetBrains Mono', monospace; cursor: pointer">What did he build at Sanntra?</button>
+</div>
+</div>
+</main>
+
+<div style="position: sticky; bottom: 0; padding: 14px 20px 22px; background: linear-gradient(180deg, rgba(243,238,227,0), #F3EEE3 40%)">
+<form style="max-width: 820px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 20px; border-radius: 24px; background: rgba(255,255,255,.6); backdrop-filter: blur(18px) saturate(180%); -webkit-backdrop-filter: blur(18px) saturate(180%); border: 1px solid rgba(255,255,255,.8); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 10px 30px rgba(0,0,0,.07)">
+<label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Ask a question</label>
+<input id="q" type="text" placeholder="Ask about a project, a decision, or how something works…" style="flex: 1; min-width: 0; min-height: 44px; border: 0; outline: 0; background: transparent; font: 16px Manrope, sans-serif; color: #12352A">
+<button type="button" aria-label="Stop answer" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(18,53,42,.15); background: #FFFFFF; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" rx="2" fill="#12352A"></rect></svg></button>
+<button type="submit" style="min-height: 44px; padding: 0 20px; border-radius: 22px; border: 0; background: #FF5D73; color: #0E241C; font: 600 13px 'JetBrains Mono', monospace; cursor: pointer">send →</button>
+</form>
+<p style="margin: 10px 0 0; text-align: center; font: 11px 'JetBrains Mono', monospace; color: #56695F">answers come only from Anas's documents · guarded in and out</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

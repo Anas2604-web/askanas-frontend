@@ -118,7 +118,6 @@ body {
   overflow-x: auto;
 }
 
-/* message entrance animation */
 @keyframes messageIn {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
@@ -127,7 +126,6 @@ body {
   animation: messageIn 0.25s ease-out;
 }
 
-/* typing indicator dots while waiting for first chunk */
 @keyframes typingDot {
   0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
   30% { opacity: 1; transform: translateY(-3px); }
@@ -144,7 +142,6 @@ body {
 .typing-dot:nth-child(2) { animation-delay: 0.15s; }
 .typing-dot:nth-child(3) { animation-delay: 0.3s; }
 
-/* suggestion chip hover */
 .suggestion-chip {
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
@@ -154,7 +151,6 @@ body {
   transform: translateY(-1px);
 }
 
-/* input focus ring */
 .chat-input-row {
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -163,7 +159,6 @@ body {
   box-shadow: 0 0 0 3px rgba(92, 107, 196, 0.15);
 }
 
-/* send button hover */
 .send-btn {
   transition: opacity 0.15s ease, transform 0.1s ease;
 }
@@ -171,17 +166,16 @@ body {
   transform: translateX(2px);
 }
 
-/* subtle bubble shadow */
 .message-bubble .bubble-content {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
-/* smooth scroll container */
+
 .chat-scroll-area {
   scroll-behavior: smooth;
 }
 
-/* subtle fade-in per text block as it streams */
+
 .markdown-content p,
 .markdown-content li {
   animation: textReveal 0.15s ease-out;
@@ -191,7 +185,7 @@ body {
   to { opacity: 1; }
 }
 
-/* blinking cursor at end of streaming message */
+
 .streaming-cursor {
   display: inline-block;
   width: 2px;
@@ -205,7 +199,6 @@ body {
   50% { opacity: 0; }
 }
 
-/* ===== Mobile responsiveness fixes ===== */
 @media (max-width: 480px) {
   .markdown-content table {
     font-size: 12px;
@@ -235,4 +228,105 @@ body {
     font-size: 12px !important;
     padding: 7px 12px !important;
   }
+}
+
+/* ===== Live trace dashboard ===== */
+.trace-panel {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  animation: messageIn 0.3s ease-out;
+}
+
+.trace-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--grey);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.trace-time {
+  margin-left: auto;
+  color: var(--indigo);
+  opacity: 0.8;
+}
+
+.trace-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--indigo);
+  display: inline-block;
+  animation: pulseDot 1.5s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 0.4; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+.trace-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.trace-chip-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.trace-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--indigo);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 4px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  animation: chipIn 0.25s ease-out backwards;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+
+.trace-chip:hover {
+  border-color: var(--indigo);
+  transform: translateY(-1px);
+}
+
+.confidence-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--indigo);
+  display: inline-block;
+}
+
+.trace-snippet {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--grey);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  padding: 8px 10px;
+  max-width: 320px;
+  line-height: 1.5;
+  animation: messageIn 0.2s ease-out;
+}
+
+@keyframes chipIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }

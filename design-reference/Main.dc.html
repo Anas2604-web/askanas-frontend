@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Anas Khan — Portfolio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&amp;family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;family=Instrument+Serif:ital@0;1&amp;family=Playfair+Display:ital,wght@0,400..600;1,400..600&amp;family=Manrope:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#F3EEE3}
+a{color:#3F6E57}a:hover{color:#12352A}
+@keyframes rv{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ripple{from{transform:translate(-50%,-50%) scale(0);opacity:.55}to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+@keyframes glow{0%,100%{opacity:.55}50%{opacity:1}}
+.w{display:inline-block;opacity:0;animation:rv .9s cubic-bezier(.22,1,.36,1) forwards}
+.tag{animation:drift 7s ease-in-out infinite}
+.card{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(18,53,42,.10)}
+.btn{transition:transform .2s,background .2s}.btn:hover{transform:translateY(-2px)}
+.node{transition:border-color .3s}.node:hover{border-color:#9CC5AE}
+.cta{box-shadow:0 0 0 0 rgba(255,93,115,.45);transition:transform .2s,box-shadow .3s}.cta:hover{box-shadow:0 10px 30px -6px rgba(255,93,115,.6)}
+@keyframes silk{0%,100%{transform:translate(0,0) rotate(0) scale(1)}33%{transform:translate(6%,-4%) rotate(20deg) scale(1.15)}66%{transform:translate(-5%,5%) rotate(-15deg) scale(.95)}}
+@keyframes orbit{to{transform:rotateX(-14deg) rotateY(360deg)}}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@supports (animation-timeline: view()){.rev{animation:rv linear both;animation-timeline:view();animation-range:entry 0% cover 22%}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}.w,.rev{opacity:1}}
+</style>
+</helmet>
+<div style="{{ rootStyle }}">
+
+<sc-if value="{{ showIntro }}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-label="Enter the site" onClick="{{ enter }}" style="{{ introStyle }}">
+<span aria-hidden="true" style="position: absolute; inset: -20%; filter: blur(80px); opacity: .9">
+<span style="position: absolute; left: 18%; top: 20%; width: 46%; height: 50%; border-radius: 50%; background: #1F5A45; animation: silk 16s ease-in-out infinite"></span>
+<span style="position: absolute; right: 14%; top: 34%; width: 40%; height: 44%; border-radius: 50%; background: #8C3B4C; animation: silk 19s ease-in-out infinite reverse"></span>
+<span style="position: absolute; left: 34%; bottom: 12%; width: 34%; height: 36%; border-radius: 50%; background: #FF5D73; opacity: .7; animation: silk 22s ease-in-out infinite"></span>
+</span>
+<span style="{{ introTextStyle }}">
+<span style="display: block; font: 13px 'JetBrains Mono', monospace; letter-spacing: .2em; color: #CFD8CC">HEY, WELCOME IN</span>
+<span style="display: block; margin-top: 14px; font: 300 clamp(34px, 4.4vw, 58px)/1.05 var(--display); color: #F3EEE3">You're about to meet <span style="font-style: italic; color: #FF8FA0">Anas</span>.</span>
+</span>
+<span aria-hidden="true" style="position: relative; width: 340px; height: 220px; perspective: 900px">
+<span style="position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; animation: orbit 26s linear infinite">
+<sc-for list="{{ dots }}" as="d" hint-placeholder-count="0">
+<span style="{{ d.style }}"></span>
+</sc-for>
+</span>
+<span style="{{ screenStyle }}">
+<span style="{{ miniStyle }}">
+<span style="display: flex; gap: 5px; margin-bottom: 26px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #FF5D73"></span><span style="width: 7px; height: 7px; border-radius: 50%; background: #CFD8CC"></span><span style="width: 7px; height: 7px; border-radius: 50%; background: #CFD8CC"></span></span>
+<span style="display: block; font: 300 27px/1.05 var(--display); color: #12352A">Anas Khan builds systems that <span style="font-style: italic; color: #3F6E57">reason.</span></span>
+<span style="display: block; width: 92px; height: 22px; margin-top: 18px; border-radius: 12px; background: #FF5D73"></span>
+</span>
+</span>
+</span>
+<span style="{{ introTextStyle }}">
+<span style="display: block; font: 12px 'JetBrains Mono', monospace; letter-spacing: .12em; color: #CFD8CC">CLICK THE SCREEN TO FLY IN</span>
+<span style="display: block; width: 160px; height: 2px; margin: 14px auto 0; background: rgba(243,238,227,.15); overflow: hidden"><span style="display: block; height: 100%; background: #FF5D73; transform-origin: left; animation: fill 5.5s linear forwards"></span></span>
+</span>
+</button>
+</sc-if>
+
+<nav aria-label="Main" style="{{ navStyle }}">
+<a href="#top" style="font-family: var(--display); font-size: 24px; text-decoration: none; color: inherit">Anas Khan</a>
+<div style="display: flex; gap: 22px; flex-wrap: wrap; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 13px">
+<a href="#work" style="color: inherit; text-decoration: none">work</a>
+<a href="#sanntra" style="color: inherit; text-decoration: none">client work</a>
+<a href="#agent" style="color: inherit; text-decoration: none">the agent</a>
+<a href="#hire" style="color: inherit; text-decoration: none">hire me</a>
+<a href="Chat.dc.html" class="btn cta" style="padding: 10px 16px; border-radius: 20px; background: #FF5D73; color: #0E241C; font-weight: 600; text-decoration: none">ask the agent →</a>
+</div>
+</nav>
+
+<header id="top" onClick="{{ ripple }}" style="position: relative; overflow: hidden; min-height: 820px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 6vw 80px; box-sizing: border-box; background-image: linear-gradient(rgba(18,53,42,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(18,53,42,.05) 1px, transparent 1px); background-size: 44px 44px; cursor: crosshair">
+<sc-for list="{{ ripples }}" as="r" hint-placeholder-count="0">
+<span aria-hidden="true" style="{{ r.style }}"></span>
+</sc-for>
+<span class="tag" style="position: absolute; left: 12%; top: 18%; padding: 6px 14px; border: 1px solid rgba(18,53,42,.14); border-radius: 20px; font: 13px 'JetBrains Mono', monospace; color: #56695F">langgraph</span>
+<span class="tag" style="position: absolute; right: 11%; top: 30%; padding: 6px 14px; border: 1px solid rgba(18,53,42,.14); border-radius: 20px; font: 13px 'JetBrains Mono', monospace; color: #56695F; animation-delay: -2s">qdrant</span>
+<span class="tag" style="position: absolute; left: 8%; bottom: 22%; padding: 6px 14px; border: 1px solid rgba(18,53,42,.14); border-radius: 20px; font: 13px 'JetBrains Mono', monospace; color: #56695F; animation-delay: -4s">fastapi</span>
+<span class="tag" style="position: absolute; right: 14%; bottom: 18%; padding: 6px 14px; border: 1px solid rgba(18,53,42,.14); border-radius: 20px; font: 13px 'JetBrains Mono', monospace; color: #56695F; animation-delay: -5s">.net core</span>
+<svg aria-hidden="true" width="150" height="150" viewBox="0 0 150 150" style="margin-bottom: 36px">
+<g style="transform-origin: 75px 75px; animation: spin 40s linear infinite">
+<polygon points="75,8 120,24 140,66 128,112 86,140 40,132 12,96 14,50 42,18" fill="none" stroke="#3F6E57" stroke-opacity=".35" stroke-width="1"></polygon>
+<circle cx="75" cy="8" r="3" fill="#3F6E57"></circle><circle cx="120" cy="24" r="3" fill="#3F6E57"></circle><circle cx="140" cy="66" r="3" fill="#3F6E57"></circle><circle cx="128" cy="112" r="3" fill="#3F6E57"></circle><circle cx="86" cy="140" r="3" fill="#3F6E57"></circle><circle cx="40" cy="132" r="3" fill="#3F6E57"></circle><circle cx="12" cy="96" r="3" fill="#3F6E57"></circle><circle cx="14" cy="50" r="3" fill="#3F6E57"></circle><circle cx="42" cy="18" r="3" fill="#3F6E57"></circle>
+</g>
+<circle cx="75" cy="75" r="50" fill="#FFFFFF" stroke="rgba(18,53,42,.08)"></circle>
+<text x="75" y="88" text-anchor="middle" style="font-family: var(--display)" font-size="38" fill="#3F6E57">AK</text>
+</svg>
+<sc-if value="{{ heroReady }}" hint-placeholder-val="{{ true }}">
+<h1 style="margin: 0; font-family: var(--display); font-weight: 300; font-size: clamp(44px, 7vw, 104px); line-height: 1.02; letter-spacing: -0.01em; max-width: 1000px">
+<span class="w" style="animation-delay: .05s">Anas</span> <span class="w" style="animation-delay: .15s">Khan</span> <span class="w" style="animation-delay: .25s">builds</span><br/>
+<span class="w" style="animation-delay: .4s">systems</span> <span class="w" style="animation-delay: .5s">that</span> <span class="w" style="animation-delay: .65s; font-style: italic; color: #3F6E57">reason.</span>
+</h1>
+<p class="w" style="animation-delay: 1s; margin: 28px 0 0; max-width: 600px; font-size: 18px; line-height: 1.6; color: #56695F">Developer at Sanntra Technologies. I ship AI agents, full-stack web apps and the servers they run on. Scroll for the work, or ask the agent that knows all of it.</p>
+<div class="w" style="animation-delay: 1.2s; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-top: 36px">
+<a href="Chat.dc.html" class="btn cta" style="padding: 15px 26px; border-radius: 28px; background: #FF5D73; color: #0E241C; text-decoration: none; font: 500 14px 'JetBrains Mono', monospace">ask the agent →</a>
+<a href="#work" class="btn" style="padding: 15px 26px; border-radius: 28px; border: 1px solid rgba(18,53,42,.2); color: #12352A; text-decoration: none; font: 500 14px 'JetBrains Mono', monospace">see the work ↓</a>
+</div>
+</sc-if>
+<p style="position: absolute; bottom: 28px; margin: 0; font: 12px 'JetBrains Mono', monospace; color: #56695F">tip: click anywhere on this pond</p>
+</header>
+
+<section aria-label="Now" style="border-top: 1px solid rgba(18,53,42,.1); border-bottom: 1px solid rgba(18,53,42,.1); padding: 18px 6vw; display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; font: 13px 'JetBrains Mono', monospace; color: #56695F">
+<span><span style="color: #2E7D4F">●</span> now: developer @ sanntra technologies</span>
+<span>remote · india</span>
+<span>open to freelance projects</span>
+<span>b.tech csbs, 2026</span>
+</section>
+
+<section id="work" style="max-width: 1180px; margin: 0 auto; padding: 120px 6vw 100px">
+<p style="margin: 0; font: 13px 'JetBrains Mono', monospace; color: #3F6E57">01 — selected work</p>
+<h2 class="rev" style="margin: 12px 0 48px; font: 400 clamp(36px, 4.6vw, 60px)/1.05 var(--display)">Things I built end to end.</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px">
+
+<article class="card rev" style="grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 32px; padding: 36px; border-radius: 20px; background: #12352A; color: #F3EEE3">
+<div style="flex: 1 1 380px">
+<p style="margin: 0; font: 12px 'JetBrains Mono', monospace; color: #9CC5AE">featured · agentic rag</p>
+<h3 style="margin: 10px 0 12px; font: 400 40px/1.1 var(--display)">AskAnas — a portfolio you talk to</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.65; color: #CFD8CC">A LangGraph ReAct agent that answers questions about my work from my own documents. It picks its tools, retrieves from Qdrant, and every message passes LLM-as-judge guardrails on the way in and out.</p>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; font: 12px 'JetBrains Mono', monospace; color: #CFD8CC">
+<span style="padding: 5px 11px; border: 1px solid rgba(243,238,227,.2); border-radius: 20px">langgraph</span><span style="padding: 5px 11px; border: 1px solid rgba(243,238,227,.2); border-radius: 20px">qdrant</span><span style="padding: 5px 11px; border: 1px solid rgba(243,238,227,.2); border-radius: 20px">fastembed</span><span style="padding: 5px 11px; border: 1px solid rgba(243,238,227,.2); border-radius: 20px">groq</span><span style="padding: 5px 11px; border: 1px solid rgba(243,238,227,.2); border-radius: 20px">next.js</span><span style="padding: 5px 11px; border: 1px solid rgba(243,238,227,.2); border-radius: 20px">sse streaming</span>
+</div>
+</div>
+<div style="flex: 1 1 280px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-content: center">
+<div style="padding: 18px; border-radius: 14px; background: #1A3D31"><p style="margin: 0; font: 400 40px var(--display)">4.4</p><p style="margin: 4px 0 0; font: 11px 'JetBrains Mono', monospace; color: #A7B8AD">groundedness /5</p></div>
+<div style="padding: 18px; border-radius: 14px; background: #1A3D31"><p style="margin: 0; font: 400 40px var(--display)">4.6</p><p style="margin: 4px 0 0; font: 11px 'JetBrains Mono', monospace; color: #A7B8AD">context rel. /5</p></div>
+<div style="padding: 18px; border-radius: 14px; background: #1A3D31"><p style="margin: 0; font: 400 40px var(--display)">4.67</p><p style="margin: 4px 0 0; font: 11px 'JetBrains Mono', monospace; color: #A7B8AD">answer rel. /5</p></div>
+</div>
+</article>
+
+
+<article class="card rev" style="padding: 30px; border-radius: 20px; background: #FFFFFF; border: 1px solid rgba(18,53,42,.08)">
+<p style="margin: 0; font: 12px 'JetBrains Mono', monospace; color: #3F6E57">ai · code search</p>
+<h3 style="margin: 10px 0; font: 400 30px/1.1 var(--display)">RepoMind</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #3E5248">Paste a GitHub repo and ask it anything. Answers cite the exact file and line numbers. Background indexing, overlapping code chunks, per-repo limits and rate limiting.</p>
+<p style="margin: 18px 0 0; font: 12px 'JetBrains Mono', monospace; color: #56695F">fastapi · langgraph · qdrant · next.js · clerk</p>
+</article>
+
+<article class="card rev" style="padding: 30px; border-radius: 20px; background: #FFFFFF; border: 1px solid rgba(18,53,42,.08)">
+<p style="margin: 0; font: 12px 'JetBrains Mono', monospace; color: #3F6E57">real-time · docker</p>
+<h3 style="margin: 10px 0; font: 400 30px/1.1 var(--display)">Remote Browser</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #3E5248">Drive a Chrome running in Docker from any web page. Screenshots stream over WebSocket every 150 ms; clicks and keys travel back over the Chrome DevTools Protocol.</p>
+<p style="margin: 18px 0 0; font: 12px 'JetBrains Mono', monospace; color: #56695F">node · websocket · puppeteer · dockerode · react</p>
+</article>
+
+<article class="card rev" style="padding: 30px; border-radius: 20px; background: #FFFFFF; border: 1px solid rgba(18,53,42,.08)">
+<p style="margin: 0; font: 12px 'JetBrains Mono', monospace; color: #2E7D4F">social impact · in progress</p>
+<h3 style="margin: 10px 0; font: 400 30px/1.1 var(--display)">VanRakshak</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #3E5248">Reporting and alerts for human–wildlife conflict around Bandhavgarh Tiger Reserve. Geo queries find nearby incidents by radius and time; SOS alerts fan out through Redis.</p>
+<p style="margin: 18px 0 0; font: 12px 'JetBrains Mono', monospace; color: #56695F">fastapi · mongodb 2dsphere · redis</p>
+</article>
+
+<article class="card rev" style="padding: 30px; border-radius: 20px; border: 1px dashed rgba(18,53,42,.25); display: flex; flex-direction: column; justify-content: space-between">
+<div>
+<p style="margin: 0; font: 12px 'JetBrains Mono', monospace; color: #56695F">more, ask the agent</p>
+<p style="margin: 14px 0 0; font: 400 26px/1.3 var(--display)">Devdocs-AI · devConnect · FabricPipelines · UPI-mesh</p>
+</div>
+<a href="Chat.dc.html" style="margin-top: 22px; font: 500 13px 'JetBrains Mono', monospace; text-decoration: none">ask about these →</a>
+</article>
+</div>
+</section>
+
+<section id="sanntra" style="max-width: 1180px; margin: 0 auto; padding: 40px 6vw 140px">
+<p style="margin: 0; font: 13px 'JetBrains Mono', monospace; color: #3F6E57">02 — client work at sanntra technologies</p>
+<h2 class="rev" style="margin: 12px 0 48px; font: 400 clamp(36px, 4.6vw, 60px)/1.05 var(--display)">Real clients. Live systems.</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 22px">
+<article class="card rev" style="padding: 34px; border-radius: 20px; background: #FFFFFF; border: 1px solid rgba(18,53,42,.08)">
+<p style="margin: 0; font: 12px 'JetBrains Mono', monospace; color: #56695F">all india management association</p>
+<h3 style="margin: 10px 0 18px; font: 400 36px/1.1 var(--display)">AIMA</h3>
+<ul style="margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.75; color: #3E5248">
+<li>Moved AIMA's web estate to a new Linux server: Portal, Event Management, MAT B-School, NMC, Simulation, aima.in, PG Courses, myAIMA, Blog, Case Research, Olympiad.</li>
+<li>Rewrote legacy Classic ASP and Web Forms apps in ASP.NET Core, migrating SQL Server data to MySQL.</li>
+<li>Payments: CCAvenue in Event Management, and moving apps onto AIMA's central payment hub.</li>
+<li>Accounts-export JSON APIs and performance work on the Next.js aima.in site.</li>
+</ul>
+<p style="margin: 20px 0 0; font: 12px 'JetBrains Mono', monospace; color: #56695F">asp.net core · mysql · linux · nginx · next.js</p>
+</article>
+<article class="card rev" style="padding: 34px; border-radius: 20px; background: #FFFFFF; border: 1px solid rgba(18,53,42,.08)">
+<p style="margin: 0; font: 12px 'JetBrains Mono', monospace; color: #56695F">member app backend</p>
+<h3 style="margin: 10px 0 18px; font: 400 36px/1.1 var(--display)">Delhi Golf Club</h3>
+<ul style="margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.75; color: #3E5248">
+<li>Backend APIs for the members' Android and iOS app: dependents, KYC and obituaries.</li>
+<li>Daily sync of member dependents from Microsoft Business Central into the app database.</li>
+<li>Security patching of the club's DigitalOcean servers (PHP, NGINX, OpenJDK).</li>
+</ul>
+<p style="margin: 20px 0 0; font: 12px 'JetBrains Mono', monospace; color: #56695F">rest apis · cron · digitalocean</p>
+</article>
+</div>
+</section>
+
+<section aria-label="Sunset" style="position: relative; height: 640px; overflow: hidden; background: linear-gradient(180deg, #F3EEE3 0%, #F2D9C6 28%, #E2897C 52%, #2E4A3E 76%, #0D241C 100%)">
+<div aria-hidden="true" style="{{ sunStyle }}"></div>
+<div style="position: absolute; left: 0; right: 0; top: 46%; text-align: center; padding: 0 6vw">
+<p style="margin: 0; font: 400 clamp(30px, 4vw, 52px)/1.15 var(--display); color: #FFFFFF">The sun sets. <span style="font-style: italic">Let's look under the hood.</span></p>
+</div>
+</section>
+
+<div ref="{{ darkRef }}" style="background: #0D241C; color: #F3EEE3">
+<section id="agent" onMouseMove="{{ moveLight }}" style="position: relative; overflow: hidden; padding: 120px 6vw 140px">
+<div style="max-width: 1180px; margin: 0 auto; position: relative">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 20px">
+<div>
+<p style="margin: 0; font: 13px 'JetBrains Mono', monospace; color: #9CC5AE">03 — how the agent thinks</p>
+<h2 class="rev" style="margin: 12px 0 0; font: 400 clamp(36px, 4.6vw, 60px)/1.05 var(--display)">Every answer walks this path.</h2>
+</div>
+<button type="button" onClick="{{ toggleLight }}" aria-pressed="{{ lightOn }}" class="btn" style="min-height: 44px; padding: 10px 18px; border-radius: 22px; border: 1px solid rgba(243,238,227,.25); background: transparent; color: #F3EEE3; font: 13px 'JetBrains Mono', monospace; cursor: pointer">{{ lightLabel }}</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-top: 56px">
+<div class="node rev" style="padding: 22px; border-radius: 16px; background: #143329; border: 1px solid rgba(243,238,227,.1)"><p style="margin: 0; font: 11px 'JetBrains Mono', monospace; color: #9CC5AE">01</p><p style="margin: 10px 0 6px; font-size: 16px; font-weight: 600">Input guardrail</p><p style="margin: 0; font-size: 13px; line-height: 1.55; color: #A7B8AD">LLM judge screens for prompt injection, off-topic asks and requests for personal data.</p></div>
+<div class="node rev" style="padding: 22px; border-radius: 16px; background: #143329; border: 1px solid rgba(243,238,227,.1)"><p style="margin: 0; font: 11px 'JetBrains Mono', monospace; color: #9CC5AE">02</p><p style="margin: 10px 0 6px; font-size: 16px; font-weight: 600">ReAct agent</p><p style="margin: 0; font-size: 13px; line-height: 1.55; color: #A7B8AD">LangGraph loop on gpt-oss-20b via Groq decides which tool to call, and when it knows enough.</p></div>
+<div class="node rev" style="padding: 22px; border-radius: 16px; background: #143329; border: 1px solid rgba(243,238,227,.1)"><p style="margin: 0; font: 11px 'JetBrains Mono', monospace; color: #9CC5AE">03</p><p style="margin: 10px 0 6px; font-size: 16px; font-weight: 600">Two tools</p><p style="margin: 0; font-size: 13px; line-height: 1.55; color: #A7B8AD">project_retrieval for depth, list_projects for full coverage. Relevance vs. completeness, by design.</p></div>
+<div class="node rev" style="padding: 22px; border-radius: 16px; background: #143329; border: 1px solid rgba(243,238,227,.1)"><p style="margin: 0; font: 11px 'JetBrains Mono', monospace; color: #9CC5AE">04</p><p style="margin: 10px 0 6px; font-size: 16px; font-weight: 600">Vector search</p><p style="margin: 0; font-size: 13px; line-height: 1.55; color: #A7B8AD">Qdrant, 384-dim MiniLM embeddings run locally, top-6 by cosine similarity.</p></div>
+<div class="node rev" style="padding: 22px; border-radius: 16px; background: #143329; border: 1px solid rgba(243,238,227,.1)"><p style="margin: 0; font: 11px 'JetBrains Mono', monospace; color: #9CC5AE">05</p><p style="margin: 10px 0 6px; font-size: 16px; font-weight: 600">Output check</p><p style="margin: 0; font-size: 13px; line-height: 1.55; color: #A7B8AD">A second judge reviews the answer for made-up claims, leaks and drift off topic.</p></div>
+<div class="node rev" style="padding: 22px; border-radius: 16px; background: #143329; border: 1px solid rgba(243,238,227,.1)"><p style="margin: 0; font: 11px 'JetBrains Mono', monospace; color: #9CC5AE">06</p><p style="margin: 10px 0 6px; font-size: 16px; font-weight: 600">Evals</p><p style="margin: 0; font-size: 13px; line-height: 1.55; color: #A7B8AD">Groundedness, answer and context relevance, scored by an LLM judge on a test set.</p></div>
+</div>
+<p style="margin: 40px 0 0; max-width: 640px; font-size: 15px; line-height: 1.7; color: #A7B8AD">Streaming over SSE, traced in LangSmith, and the sources behind every answer are shown right under it.</p>
+</div>
+<div aria-hidden="true" style="{{ flashStyle }}"></div>
+</section>
+
+<section id="hire" style="max-width: 1180px; margin: 0 auto; padding: 60px 6vw 120px">
+<p style="margin: 0; font: 13px 'JetBrains Mono', monospace; color: #9CC5AE">04 — for clients</p>
+<h2 class="rev" style="margin: 12px 0 48px; font: 400 clamp(36px, 4.6vw, 60px)/1.05 var(--display)">What I can build for you.</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1px; background: rgba(243,238,227,.12); border-radius: 20px; overflow: hidden">
+<div style="padding: 30px; background: #0D241C"><p style="margin: 0 0 10px; font: 400 26px var(--display)">AI agents &amp; chatbots</p><p style="margin: 0; font-size: 14px; line-height: 1.6; color: #A7B8AD">RAG over your documents, tool-calling agents, guardrails and evals.</p></div>
+<div style="padding: 30px; background: #0D241C"><p style="margin: 0 0 10px; font: 400 26px var(--display)">Web apps</p><p style="margin: 0; font-size: 14px; line-height: 1.6; color: #A7B8AD">Next.js, FastAPI, Node and ASP.NET Core, from landing page to admin panel.</p></div>
+<div style="padding: 30px; background: #0D241C"><p style="margin: 0 0 10px; font: 400 26px var(--display)">Desktop &amp; offline</p><p style="margin: 0; font-size: 14px; line-height: 1.6; color: #A7B8AD">Electron + SQLite software that keeps working when the internet doesn't.</p></div>
+<div style="padding: 30px; background: #0D241C"><p style="margin: 0 0 10px; font: 400 26px var(--display)">Deploy &amp; migrate</p><p style="margin: 0; font-size: 14px; line-height: 1.6; color: #A7B8AD">Linux servers, Nginx, Docker, AWS EC2, DigitalOcean. Legacy to modern.</p></div>
+</div>
+</section>
+
+<section aria-label="Experience" style="max-width: 1180px; margin: 0 auto; padding: 0 6vw 120px">
+<p style="margin: 0 0 28px; font: 13px 'JetBrains Mono', monospace; color: #9CC5AE">05 — path so far</p>
+<div style="display: flex; flex-direction: column">
+<div style="display: flex; flex-wrap: wrap; gap: 12px 40px; padding: 24px 0; border-top: 1px solid rgba(243,238,227,.12)"><span style="width: 160px; font: 13px 'JetBrains Mono', monospace; color: #A7B8AD">oct 2026 — now</span><span style="flex: 1 1 300px; font: 400 26px var(--display)">Developer, Sanntra Technologies</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 40px; padding: 24px 0; border-top: 1px solid rgba(243,238,227,.12); border-bottom: 1px solid rgba(243,238,227,.12)"><span style="width: 160px; font: 13px 'JetBrains Mono', monospace; color: #A7B8AD">2022 — 2026</span><span style="flex: 1 1 300px; font: 400 26px var(--display)">B.Tech CSBS, Gyan Ganga Institute of Technology and Sciences</span></div>
+</div>
+</section>
+
+<footer style="padding: 100px 6vw 60px; text-align: center; border-top: 1px solid rgba(243,238,227,.12)">
+<p style="margin: 0; font: 400 clamp(40px, 6vw, 84px)/1.05 var(--display)">Have something to build? <span style="font-style: italic; color: #9CC5AE">Let's talk.</span></p>
+<p style="margin: 22px 0 0; font: 13px 'JetBrains Mono', monospace; color: #A7B8AD">pick one, and your email opens with it filled in</p>
+<div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 22px">
+<a href="mailto:[YOUR EMAIL]?subject=I%20need%20an%20AI%20agent" class="btn cta" style="padding: 15px 24px; border-radius: 28px; background: #FF5D73; color: #0E241C; text-decoration: none; font: 500 14px 'JetBrains Mono', monospace">I need an AI agent →</a>
+<a href="mailto:[YOUR EMAIL]?subject=I%20need%20a%20web%20app" class="btn cta" style="padding: 15px 24px; border-radius: 28px; background: #FF5D73; color: #0E241C; text-decoration: none; font: 500 14px 'JetBrains Mono', monospace">I need a web app →</a>
+<a href="mailto:[YOUR EMAIL]?subject=Help%20with%20servers%20%2F%20deployment" class="btn cta" style="padding: 15px 24px; border-radius: 28px; background: #FF5D73; color: #0E241C; text-decoration: none; font: 500 14px 'JetBrains Mono', monospace">Help with my servers →</a>
+</div>
+<a href="Chat.dc.html" style="display: inline-block; margin-top: 22px; color: #F3EEE3; font: 500 14px 'JetBrains Mono', monospace">or ask the agent about me first</a>
+<div style="display: flex; gap: 26px; justify-content: center; flex-wrap: wrap; margin-top: 56px; font: 13px 'JetBrains Mono', monospace">
+<a href="#" style="color: #A7B8AD">github</a><a href="#" style="color: #A7B8AD">linkedin</a><a href="#" style="color: #A7B8AD">resume.pdf</a>
+</div>
+<p style="margin: 40px 0 0; font: 12px 'JetBrains Mono', monospace; color: #7F948A">© 2026 Anas Khan · built with next.js, fastapi and a lot of chai</p>
+</footer>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"displayFont":{"editor":"enum","options":["Newsreader","Fraunces","Instrument Serif","Playfair Display"],"default":"Newsreader","section":"Look"},"playIntro":{"editor":"boolean","default":true,"section":"Look"},"$preview":{"width":1440,"height":6200}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sy: 0, dark: false, fx: 50, fy: 45, lightOn: true, ripples: [], phase: props.playIntro === false ? 'site' : 'intro', zoom: 1 };
+    this.enter = () => {
+      if (this.state.phase !== 'intro') return;
+      clearTimeout(this.autoT);
+      const z = Math.max(window.innerWidth / 340, window.innerHeight / 220) * 1.15;
+      this.setState({ phase: 'zoom', zoom: z });
+      this.doneT = setTimeout(() => { this.setState({ phase: 'site' }); try { document.documentElement.style.overflow = ''; } catch (e) {} }, 1250);
+    };
+    const dots = [];
+    for (let i = 0; i < 42; i++) {
+      const lat = Math.acos(1 - 2 * (i + 0.5) / 42) * 180 / Math.PI - 90;
+      const lon = (i * 137.508) % 360;
+      dots.push({ lat: lat, lon: lon, size: 2 + (i % 3), hue: i % 5 === 0 });
+    }
+    this.dotSeed = dots;
+    this.darkEl = null;
+    this.onScroll = () => {
+      const dark = this.darkEl ? this.darkEl.getBoundingClientRect().top < 40 : false;
+      this.setState({ sy: window.scrollY || 0, dark: dark });
+    };
+  }
+  componentDidMount() {
+    window.addEventListener('scroll', this.onScroll, { passive: true });
+    if (this.state.phase === 'intro') {
+      try { document.documentElement.style.overflow = 'hidden'; } catch (e) {}
+      this.autoT = setTimeout(this.enter, 5600);
+    }
+  }
+  componentWillUnmount() {
+    window.removeEventListener('scroll', this.onScroll);
+    clearTimeout(this.autoT); clearTimeout(this.doneT);
+    try { document.documentElement.style.overflow = ''; } catch (e) {}
+  }
+  renderVals() {
+    const s = this.state;
+    const sunY = Math.min(380, Math.max(-80, (s.sy - 2600) * 0.45));
+    const zooming = s.phase === 'zoom';
+    const font = this.props.displayFont ?? 'Newsreader';
+    const ease = 'cubic-bezier(.76,0,.24,1)';
+    return {
+      rootStyle: { minHeight: '100vh', fontFamily: 'var(--body)', color: '#12352A', background: '#F3EEE3', '--display': "'" + font + "', serif", '--body': "Manrope, 'Inter', sans-serif" },
+      showIntro: s.phase !== 'site',
+      heroReady: s.phase === 'site',
+      enter: this.enter,
+      introStyle: {
+        position: 'fixed', left: 0, right: 0, top: 0, height: '100vh', maxHeight: '1000px', zIndex: 100, border: 0, padding: 0, margin: 0, width: '100%',
+        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '44px', overflow: 'hidden', cursor: 'pointer',
+        background: zooming ? 'rgba(13,36,28,0)' : '#0D241C', transition: 'background .6s ease .5s', textAlign: 'center', font: 'inherit'
+      },
+      introTextStyle: { position: 'relative', display: 'block', opacity: zooming ? 0 : 1, transform: zooming ? 'translateY(-14px)' : 'none', transition: 'opacity .35s, transform .5s' },
+      screenStyle: {
+        position: 'absolute', inset: 0, display: 'block', borderRadius: zooming ? '0px' : '14px', background: '#F3EEE3', overflow: 'hidden',
+        boxShadow: zooming ? 'none' : '0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08)',
+        transform: 'scale(' + (zooming ? s.zoom : 1) + ')', transition: 'transform 1.15s ' + ease + ', border-radius .8s ' + ease,
+        willChange: 'transform'
+      },
+      miniStyle: { display: 'block', padding: '22px 24px', textAlign: 'left', opacity: zooming ? 0 : 1, transition: 'opacity .3s' },
+      dots: this.dotSeed.map((d, i) => ({ id: i, style: {
+        position: 'absolute', width: d.size + 'px', height: d.size + 'px', marginLeft: -d.size / 2 + 'px', marginTop: -d.size / 2 + 'px', borderRadius: '50%',
+        background: d.hue ? '#FF8FA0' : '#9CC5AE', boxShadow: d.hue ? '0 0 10px #FF5D73' : '0 0 8px rgba(156,197,174,.8)',
+        transform: 'rotateY(' + d.lon + 'deg) rotateX(' + d.lat + 'deg) translateZ(' + (zooming ? 900 : 230) + 'px)',
+        opacity: zooming ? 0 : 1, transition: 'transform 1.1s ' + ease + ' ' + (i % 7) * 0.02 + 's, opacity .9s ease .2s'
+      } })),
+      navStyle: {
+        position: 'sticky', top: '14px', zIndex: 20, margin: '14px auto 0', maxWidth: '1120px', width: 'calc(100% - 28px)', boxSizing: 'border-box',
+        display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', padding: '12px 14px 12px 22px', borderRadius: '24px',
+        background: s.dark ? 'rgba(20,51,41,.45)' : 'rgba(255,255,255,.45)', color: s.dark ? '#F3EEE3' : '#12352A',
+        backdropFilter: 'blur(18px) saturate(180%)', WebkitBackdropFilter: 'blur(18px) saturate(180%)',
+        border: s.dark ? '1px solid rgba(243,238,227,.16)' : '1px solid rgba(255,255,255,.7)',
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,.35), 0 8px 30px rgba(0,0,0,.08)', transition: 'background .4s, color .4s'
+      },
+      sunStyle: {
+        position: 'absolute', left: '50%', top: '18%', width: '220px', height: '220px', marginLeft: '-110px', borderRadius: '50%',
+        background: 'radial-gradient(circle, #FFE3C2 0%, #F2A97E 55%, rgba(242,169,126,0) 72%)',
+        transform: 'translateY(' + sunY + 'px)', opacity: Math.max(0.15, 1 - sunY / 420)
+      },
+      flashStyle: {
+        position: 'absolute', inset: 0, pointerEvents: 'none', transition: 'opacity .4s', opacity: s.lightOn ? 1 : 0,
+        background: 'radial-gradient(circle 240px at ' + s.fx + '% ' + s.fy + '%, rgba(13,36,28,0) 0%, rgba(13,36,28,.2) 45%, rgba(13,36,28,.93) 100%)'
+      },
+      lightOn: s.lightOn,
+      lightLabel: s.lightOn ? 'flashlight: on' : 'flashlight: off',
+      toggleLight: () => this.setState({ lightOn: !s.lightOn }),
+      moveLight: (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        this.setState({ fx: ((e.clientX - r.left) / r.width) * 100, fy: ((e.clientY - r.top) / r.height) * 100 });
+      },
+      darkRef: (el) => { this.darkEl = el; },
+      ripples: s.ripples,
+      ripple: (e) => {
+        if (e.target.closest && e.target.closest('a')) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        const id = Date.now() + Math.random();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        const mk = (d) => ({ id: id + d, style: { position: 'absolute', left: x + 'px', top: y + 'px', width: '560px', height: '560px', borderRadius: '50%', border: '1.5px solid rgba(63,110,87,.55)', pointerEvents: 'none', animation: 'ripple 1.8s cubic-bezier(.2,.7,.3,1) ' + d + 's both' } });
+        this.setState({ ripples: this.state.ripples.concat([mk(0), mk(0.25), mk(0.5)]).slice(-9) });
+        setTimeout(() => this.setState({ ripples: this.state.ripples.filter((q) => q.id < id || q.id > id + 1) }), 2600);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

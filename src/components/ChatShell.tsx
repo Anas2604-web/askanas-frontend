@@ -7,9 +7,15 @@ import { useState, useEffect, useRef } from 'react';
 import { posthog } from '@/lib/posthog';
 import { ConstellationAvatar } from './ConstellationAvatar';
 
+export type TraceSource = {
+    title: string;
+    snippet?: string;
+    score?: number;
+};
+
 export type Trace = {
-    retrievedFrom?: string;
-    groundedness?: number;
+    sources?: TraceSource[];
+    elapsed?: number;
 };
 
 export type ChatMessage = {
@@ -41,6 +47,7 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
     const [messages, setMessages] = useState<ChatMessage[]>(SEED_MESSAGES);
     const [input, setInput] = useState('');
     const [loading, setLoading] = useState(false);
+    const [openChip, setOpenChip] = useState<string | null>(null);
     const scrollRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -92,12 +99,24 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
                     const payload = line.slice(6);
                     if (payload === '[DONE]') continue;
 
-                    const { chunk } = JSON.parse(payload);
-                    setMessages((prev) =>
-                        prev.map((m) =>
-                            m.id === agentMsgId ? { ...m, content: m.content + chunk } : m
-                        )
-                    );
+                    const event = JSON.parse(payload);
+
+                    if (event.type === 'chunk') {
+                        setMessages((prev) =>
+                            prev.map((m) =>
+                                m.id === agentMsgId ? { ...m, content: m.content + event.content } : m
+                            )
+                        );
+                    } else if (event.type === 'trace') {
+                        if (!event.retrieved_from) continue;
+                        setMessages((prev) =>
+                            prev.map((m) =>
+                                m.id === agentMsgId
+                                    ? { ...m, trace: { sources: event.retrieved_from, elapsed: event.elapsed } }
+                                    : m
+                            )
+                        );
+                    }
                 }
             }
         } catch (err) {
@@ -163,14 +182,14 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
                     </button>
 
                     <a
-                            href="/Resume.pdf"
-                            download
-                            onClick={() => posthog.capture('resume_downloaded')}
-                            style={{
-                            fontFamily: 'var(--font-mono)',
-                            fontSize: 13,
-                            color: 'var(--indigo)',
-                            textDecoration: 'none',
+                    href="/Resume.pdf"
+                    download
+                    onClick={() => posthog.capture('resume_downloaded')}
+                    style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: 13,
+                    color: 'var(--indigo)',
+                    textDecoration: 'none',
                 }}
                     >
                     ↓ resume
@@ -249,34 +268,41 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
                             )}
                         </div>
 
-                        {m.trace && (
-                            <div
-                                style={{
-                                    fontFamily: 'var(--font-mono)',
-                                    fontSize: 11.5,
-                                    color: 'var(--grey)',
-                                    background: 'var(--surface-2)',
-                                    border: '1px solid var(--hairline)',
-                                    borderRadius: 10,
-                                    padding: '10px 14px',
-                                    marginTop: 8,
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    gap: 4,
-                                }}
-                            >
-                                {m.trace.retrievedFrom && (
-                                    <span>
-                                            <span style={{ color: 'var(--indigo)' }}>retrieved</span> —{' '}
-                                        {m.trace.retrievedFrom}
+                        {m.trace && m.trace.sources && (
+                            <div className="trace-panel">
+                                <div className="trace-header">
+                                    <span className="trace-dot" />
+                                    <span className="trace-label">
+                                            retrieved from {m.trace.sources.length} source{m.trace.sources.length > 1 ? 's' : ''}
                                         </span>
-                                )}
-                                {m.trace.groundedness !== undefined && (
-                                    <span>
-                                            <span style={{ color: 'var(--indigo)' }}>groundedness</span> —{' '}
-                                        {m.trace.groundedness}
-                                        </span>
-                                )}
+                                    {m.trace.elapsed !== undefined && (
+                                        <span className="trace-time">~{m.trace.elapsed}s</span>
+                                    )}
+                                </div>
+                                <div className="trace-chips">
+                                    {m.trace.sources.map((src) => {
+                                        const chipKey = `${m.id}-${src.title}`;
+                                        const isOpen = openChip === chipKey;
+                                        const confidence = src.score ?? 0.5;
+                                        return (
+                                            <div key={chipKey} className="trace-chip-wrap">
+                                                <button
+                                                    className="trace-chip"
+                                                    onClick={() => setOpenChip(isOpen ? null : chipKey)}
+                                                >
+                                                        <span
+                                                            className="confidence-dot"
+                                                            style={{ opacity: 0.35 + Math.min(confidence, 1) * 0.65 }}
+                                                        />
+                                                    {src.title}
+                                                </button>
+                                                {isOpen && src.snippet && (
+                                                    <div className="trace-snippet">{src.snippet}…</div>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
                             </div>
                         )}
                     </div>
@@ -333,7 +359,7 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
                             outline: 'none',
                             color: 'var(--bone)',
                             fontFamily: 'var(--font-body)',
-                            fontSize: 15,
+                            fontSize: 16,
                         }}
                     />
                     <button
