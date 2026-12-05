@@ -1,11 +1,14 @@
 'use client';
 
+import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import { useState, useEffect, useRef } from 'react';
+import type { FormEvent } from 'react';
 import { posthog } from '@/lib/posthog';
-import { ConstellationAvatar } from './ConstellationAvatar';
+import { useLenis } from '@/components/SmoothScroll';
+import { AgentTrace } from '@/components/chat/AgentTrace';
 
 export type TraceSource = {
     title: string;
@@ -23,14 +26,18 @@ export type ChatMessage = {
     role: 'user' | 'agent';
     content: string;
     trace?: Trace;
+    /** UI-only: how an agent reply ended when it didn't finish normally. */
+    status?: 'stopped' | 'error';
 };
+
+const SEED_ID = '1';
 
 const SEED_MESSAGES: ChatMessage[] = [
     {
-        id: '1',
+        id: SEED_ID,
         role: 'agent',
         content:
-            "Hi, I'm an agent built on Anas's own projects. Ask me what he's built, how something works under the hood, or why he made a specific technical call.",
+            "Hi, I'm an agent built on Anas's own projects. Ask what he's built, how something works under the hood, or why he made a technical call.",
     },
 ];
 
@@ -41,18 +48,41 @@ const SUGGESTED_PROMPTS = [
     "What are Anas's teamwork achievements?",
 ];
 
+/** Follow-up chips offered under the latest answer (already-asked ones are skipped). */
+const FOLLOW_UPS = [
+    'How are answers evaluated?',
+    'Why two tools, not one?',
+    'What did he build at Sanntra?',
+    'How does this agent work?',
+    ...SUGGESTED_PROMPTS,
+];
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
 
-export function ChatShell({ onBack }: { onBack: () => void }) {
+export function ChatShell() {
     const [messages, setMessages] = useState<ChatMessage[]>(SEED_MESSAGES);
     const [input, setInput] = useState('');
     const [loading, setLoading] = useState(false);
     const [openChip, setOpenChip] = useState<string | null>(null);
-    const scrollRef = useRef<HTMLDivElement>(null);
+    const abortRef = useRef<AbortController | null>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
+    const lenis = useLenis();
 
+    // Follow the conversation down the page (only if the reader hasn't scrolled far up).
     useEffect(() => {
-        scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
-    }, [messages]);
+        const doc = document.documentElement;
+        const fromBottom = doc.scrollHeight - (window.scrollY + window.innerHeight);
+        if (fromBottom > 600) return;
+        if (lenis) {
+            lenis.resize();
+            lenis.scrollTo(doc.scrollHeight, { duration: 0.6 });
+        } else {
+            window.scrollTo({ top: doc.scrollHeight });
+        }
+    }, [messages, lenis]);
+
+    // Abort an in-flight answer if the user leaves the page.
+    useEffect(() => () => abortRef.current?.abort(), []);
 
     async function sendMessage(question: string) {
         if (!question.trim() || loading) return;
@@ -62,6 +92,9 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
         setMessages((prev) => [...prev, userMsg, { id: agentMsgId, role: 'agent', content: '' }]);
         setInput('');
         setLoading(true);
+
+        const controller = new AbortController();
+        abortRef.current = controller;
 
         posthog.capture('chat_question_asked', {
             question,
@@ -78,6 +111,7 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
                         .filter((m) => m.role === 'user' || m.role === 'agent')
                         .map((m) => ({ role: m.role === 'agent' ? 'assistant' : 'user', content: m.content })),
                 }),
+                signal: controller.signal,
             });
 
             if (!res.ok || !res.body) throw new Error(`Request failed: ${res.status}`);
@@ -120,268 +154,358 @@ export function ChatShell({ onBack }: { onBack: () => void }) {
                 }
             }
         } catch (err) {
-            setMessages((prev) =>
-                prev.map((m) =>
-                    m.id === agentMsgId
-                        ? {
-                            ...m,
-                            content:
-                                "Sorry — I couldn't reach the backend just now. Make sure the server's running and try again.",
-                        }
-                        : m
-                )
-            );
-            console.error('Chat stream failed:', err);
+            if (controller.signal.aborted) {
+                // Stopped by the user: keep whatever streamed so far.
+                setMessages((prev) => prev.map((m) => (m.id === agentMsgId ? { ...m, status: 'stopped' } : m)));
+            } else {
+                setMessages((prev) =>
+                    prev.map((m) =>
+                        m.id === agentMsgId
+                            ? {
+                                ...m,
+                                status: 'error',
+                                content:
+                                    "Sorry — I couldn't reach the backend just now. Make sure the server's running and try again.",
+                            }
+                            : m
+                    )
+                );
+                console.error('Chat stream failed:', err);
+            }
         } finally {
+            if (abortRef.current === controller) abortRef.current = null;
             setLoading(false);
         }
     }
 
-    function handleSend() {
+    function stop() {
+        abortRef.current?.abort();
+        inputRef.current?.focus();
+    }
+
+    function handleSubmit(e: FormEvent) {
+        e.preventDefault();
         sendMessage(input);
     }
 
-    const showSuggestions = messages.length === 1;
-    const lastMessageId = messages[messages.length - 1]?.id;
+    const last = messages[messages.length - 1];
+    const asked = new Set(messages.filter((m) => m.role === 'user').map((m) => m.content));
+    const chips =
+        loading || last?.role !== 'agent' || last.status === 'error'
+            ? []
+            : messages.length === 1
+                ? SUGGESTED_PROMPTS
+                : FOLLOW_UPS.filter((q) => !asked.has(q)).slice(0, 3);
 
     return (
-        <section
+        <div
             style={{
-                display: 'flex',
-                justifyContent: 'flex-start',
-                maxWidth: 760,
-                margin: '0 auto',
-                width: '100%',
                 minHeight: '100vh',
-                padding: '0 12px',
+                display: 'flex',
+                flexDirection: 'column',
+                fontFamily: 'var(--font-body)',
+                color: 'var(--forest)',
+                background: 'var(--cream)',
+                backgroundImage:
+                    'radial-gradient(circle at 15% 10%, rgba(63,110,87,.08), transparent 40%), radial-gradient(circle at 85% 90%, rgba(255,93,115,.10), transparent 40%)',
+                backgroundAttachment: 'fixed',
             }}
         >
-            <div style={{ width: '100%', display: 'flex', flexDirection: 'column', height: '100vh' }}>
-
-                <div
-                    style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        padding: '22px 4px',
-                        borderBottom: '1px solid var(--hairline)',
-                    }}
-                >
-                    <button
-                        onClick={onBack}
-                        style={{
-                            fontFamily: 'var(--font-mono)',
-                            fontSize: 13,
-                            color: 'var(--grey)',
-                            background: 'none',
-                            border: 'none',
-                            cursor: 'pointer',
-                        }}
-                    >
-                        ← back
-                    </button>
-
-                    <a
+            <header
+                className="glass"
+                style={{
+                    position: 'sticky',
+                    top: 14,
+                    zIndex: 10,
+                    margin: '14px auto 0',
+                    width: 'calc(100% - 28px)',
+                    maxWidth: 860,
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 12,
+                    padding: '10px 14px 10px 18px',
+                    borderRadius: 22,
+                    background: 'rgba(255,255,255,.5)',
+                    border: '1px solid rgba(255,255,255,.75)',
+                    boxShadow: 'inset 0 1px 0 rgba(255,255,255,.6), 0 8px 30px rgba(0,0,0,.06)',
+                    font: '13px var(--font-mono)',
+                }}
+            >
+                <Link href="/" style={{ color: 'var(--forest)', textDecoration: 'none' }}>
+                    ← home
+                </Link>
+                <span role="status" style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--muted)' }}>
+                    <span className="status-dot" aria-hidden="true" />
+                    {loading ? 'askanas · thinking…' : 'askanas · ready'}
+                </span>
+                <a
                     href="/Resume.pdf"
                     download
                     onClick={() => posthog.capture('resume_downloaded')}
-                    style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: 13,
-                    color: 'var(--indigo)',
-                    textDecoration: 'none',
-                }}
-                    >
+                    style={{ textDecoration: 'none' }}
+                >
                     ↓ resume
                 </a>
+            </header>
 
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--grey)' }}>
-                        {loading ? 'askanas — thinking…' : 'askanas — ready'}
-                    </span>
-            </div>
-
-            <div
-                ref={scrollRef}
-                className="chat-scroll-area"
+            <main
+                role="log"
+                aria-live="polite"
+                aria-label="Conversation"
                 style={{
                     flex: 1,
-                    overflowY: 'auto',
-                    padding: '32px 4px',
+                    width: '100%',
+                    maxWidth: 860,
+                    margin: '0 auto',
+                    padding: '40px 20px 20px',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: 22,
+                    gap: 26,
                 }}
             >
-                <div style={{ marginBottom: 6 }}>
-                    <ConstellationAvatar mini />
-                </div>
+                {messages.map((m) => {
+                    const isUser = m.role === 'user';
+                    const streaming = loading && m.id === last?.id && !isUser;
+                    const showTrace = !isUser && m.id !== SEED_ID;
+                    const sources = m.trace?.sources ?? [];
 
-                {messages.map((m) => (
-                    <div
-                        key={m.id}
-                        className="message-bubble"
-                        style={{
-                            maxWidth: '85%',
-                            alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
-                        }}
-                    >
+                    return (
                         <div
+                            key={m.id}
+                            className="message"
                             style={{
-                                fontFamily: 'var(--font-mono)',
-                                fontSize: 11,
-                                color: 'var(--grey)',
-                                marginBottom: 6,
-                                textAlign: m.role === 'user' ? 'right' : 'left',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: showTrace ? 10 : 8,
+                                maxWidth: isUser ? '85%' : showTrace ? '92%' : '85%',
+                                alignSelf: isUser ? 'flex-end' : 'flex-start',
+                                alignItems: isUser ? 'flex-end' : 'stretch',
+                                width: showTrace ? '100%' : undefined,
                             }}
                         >
-                            {m.role === 'user' ? 'you' : 'askanas'}
-                        </div>
+                            <span style={{ font: '12px var(--font-mono)', color: 'var(--muted)' }}>
+                                {isUser ? 'you' : 'askanas'}
+                            </span>
 
-                        <div
-                            className="bubble-content"
-                            style={{
-                                fontSize: 16,
-                                lineHeight: 1.65,
-                                padding: '14px 18px',
-                                borderRadius: 14,
-                                background: m.role === 'user' ? 'var(--indigo)' : 'var(--surface)',
-                                color: m.role === 'user' ? 'var(--ink)' : 'var(--bone)',
-                                fontWeight: m.role === 'user' ? 500 : 400,
-                                border: m.role === 'agent' ? '1px solid var(--hairline)' : 'none',
-                            }}
-                        >
-                            {m.role === 'agent' && m.content === '' && loading ? (
-                                <span>
-                                        <span className="typing-dot" />
-                                        <span className="typing-dot" />
-                                        <span className="typing-dot" />
-                                    </span>
-                            ) : (
-                                <div className="markdown-content">
-                                    <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
-                                        {m.content}
-                                    </ReactMarkdown>
-                                    {m.id === lastMessageId && m.role === 'agent' && loading && (
-                                        <span className="streaming-cursor" />
+                            {showTrace && <AgentTrace message={m} streaming={streaming} />}
+
+                            {isUser ? (
+                                <div
+                                    style={{
+                                        padding: '14px 20px',
+                                        borderRadius: 16,
+                                        background: 'var(--sage)',
+                                        color: '#FFFFFF',
+                                        fontSize: 16,
+                                        fontWeight: 500,
+                                        overflowWrap: 'anywhere',
+                                    }}
+                                >
+                                    {m.content}
+                                </div>
+                            ) : (m.content || m.status === 'stopped') && (
+                                <div
+                                    aria-busy={streaming}
+                                    style={{
+                                        padding: '16px 20px',
+                                        borderRadius: 16,
+                                        background: 'var(--white)',
+                                        border: '1px solid var(--hairline)',
+                                        fontSize: 16,
+                                        lineHeight: showTrace ? 1.7 : 1.65,
+                                    }}
+                                >
+                                    {m.content ? (
+                                        <div className="markdown-content">
+                                            <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+                                                {m.content}
+                                            </ReactMarkdown>
+                                        </div>
+                                    ) : (
+                                        <span style={{ color: 'var(--muted)', font: '13px var(--font-mono)' }}>
+                                            stopped before an answer.
+                                        </span>
+                                    )}
+                                    {streaming && <span className="caret" aria-hidden="true" />}
+                                </div>
+                            )}
+
+                            {sources.length > 0 && (
+                                <div style={{ padding: '12px 14px', borderRadius: 12, background: 'var(--sand)' }}>
+                                    <p
+                                        style={{
+                                            margin: '0 0 10px',
+                                            font: '11px var(--font-mono)',
+                                            letterSpacing: '.06em',
+                                            color: 'var(--muted)',
+                                        }}
+                                    >
+                                        RETRIEVED FROM {sources.length} SOURCE{sources.length === 1 ? '' : 'S'}
+                                    </p>
+                                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                                        {sources.map((src, i) => {
+                                            const chipKey = `${m.id}-${i}`;
+                                            const isOpen = openChip === chipKey;
+                                            const confidence = Math.min(Math.max(src.score ?? 0.5, 0), 1);
+                                            return (
+                                                <button
+                                                    key={chipKey}
+                                                    type="button"
+                                                    className="source-chip"
+                                                    aria-expanded={src.snippet ? isOpen : undefined}
+                                                    disabled={!src.snippet}
+                                                    onClick={() => setOpenChip(isOpen ? null : chipKey)}
+                                                    style={{ cursor: src.snippet ? 'pointer' : 'default' }}
+                                                >
+                                                    <span
+                                                        aria-hidden="true"
+                                                        style={{
+                                                            width: 7,
+                                                            height: 7,
+                                                            borderRadius: '50%',
+                                                            background: 'var(--sage)',
+                                                            opacity: 0.35 + confidence * 0.65,
+                                                        }}
+                                                    />
+                                                    {src.title}
+                                                    {typeof src.score === 'number' && ` · ${src.score.toFixed(2)}`}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                    {sources.map((src, i) =>
+                                        openChip === `${m.id}-${i}` && src.snippet ? (
+                                            <div key={i} className="source-snippet">
+                                                {src.snippet}…
+                                            </div>
+                                        ) : null
                                     )}
                                 </div>
                             )}
+
+                            {m.id === last?.id && chips.length > 0 && (
+                                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: showTrace ? 0 : 10 }}>
+                                    {chips.map((q) => (
+                                        <button
+                                            key={q}
+                                            type="button"
+                                            className="chip"
+                                            onClick={() => sendMessage(q)}
+                                            style={{
+                                                minHeight: 44,
+                                                padding: '8px 14px',
+                                                borderRadius: 22,
+                                                border: '1px solid rgba(18,53,42,.15)',
+                                                background: 'transparent',
+                                                color: 'var(--sage)',
+                                                font: '13px var(--font-mono)',
+                                                cursor: 'pointer',
+                                                textAlign: 'left',
+                                            }}
+                                        >
+                                            {q}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
                         </div>
+                    );
+                })}
+            </main>
 
-                        {m.trace && m.trace.sources && (
-                            <div className="trace-panel">
-                                <div className="trace-header">
-                                    <span className="trace-dot" />
-                                    <span className="trace-label">
-                                            retrieved from {m.trace.sources.length} source{m.trace.sources.length > 1 ? 's' : ''}
-                                        </span>
-                                    {m.trace.elapsed !== undefined && (
-                                        <span className="trace-time">~{m.trace.elapsed}s</span>
-                                    )}
-                                </div>
-                                <div className="trace-chips">
-                                    {m.trace.sources.map((src) => {
-                                        const chipKey = `${m.id}-${src.title}`;
-                                        const isOpen = openChip === chipKey;
-                                        const confidence = src.score ?? 0.5;
-                                        return (
-                                            <div key={chipKey} className="trace-chip-wrap">
-                                                <button
-                                                    className="trace-chip"
-                                                    onClick={() => setOpenChip(isOpen ? null : chipKey)}
-                                                >
-                                                        <span
-                                                            className="confidence-dot"
-                                                            style={{ opacity: 0.35 + Math.min(confidence, 1) * 0.65 }}
-                                                        />
-                                                    {src.title}
-                                                </button>
-                                                {isOpen && src.snippet && (
-                                                    <div className="trace-snippet">{src.snippet}…</div>
-                                                )}
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                ))}
-
-                {showSuggestions && !loading && (
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
-                        {SUGGESTED_PROMPTS.map((prompt) => (
-                            <button
-                                key={prompt}
-                                className="suggestion-chip"
-                                onClick={() => sendMessage(prompt)}
-                                style={{
-                                    fontFamily: 'var(--font-mono)',
-                                    fontSize: 12.5,
-                                    color: 'var(--indigo)',
-                                    background: 'var(--surface)',
-                                    border: '1px solid var(--hairline)',
-                                    borderRadius: 20,
-                                    padding: '8px 14px',
-                                    cursor: 'pointer',
-                                }}
-                            >
-                                {prompt}
-                            </button>
-                        ))}
-                    </div>
-                )}
-            </div>
-
-            <div style={{ padding: '20px 4px 28px', borderTop: '1px solid var(--hairline)' }}>
-                <div
-                    className="chat-input-row"
+            <div
+                style={{
+                    position: 'sticky',
+                    bottom: 0,
+                    padding: '14px 20px 22px',
+                    background: 'linear-gradient(180deg, rgba(243,238,227,0), #F3EEE3 40%)',
+                }}
+            >
+                <form
+                    onSubmit={handleSubmit}
+                    className="chat-form glass"
                     style={{
+                        position: 'relative',
+                        maxWidth: 820,
+                        margin: '0 auto',
                         display: 'flex',
                         alignItems: 'center',
-                        gap: 12,
-                        background: 'var(--surface)',
-                        border: '1px solid var(--hairline)',
-                        borderRadius: 12,
-                        padding: '12px 16px',
+                        gap: 10,
+                        padding: '8px 8px 8px 20px',
+                        borderRadius: 24,
+                        background: 'rgba(255,255,255,.6)',
+                        border: '1px solid rgba(255,255,255,.8)',
+                        boxShadow: 'inset 0 1px 0 rgba(255,255,255,.7), 0 10px 30px rgba(0,0,0,.07)',
                     }}
                 >
+                    <label htmlFor="q" className="sr-only">
+                        Ask a question
+                    </label>
                     <input
+                        id="q"
+                        ref={inputRef}
+                        type="text"
+                        autoComplete="off"
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                         placeholder="Ask about a project, a decision, or how something works…"
-                        disabled={loading}
                         style={{
                             flex: 1,
-                            background: 'none',
-                            border: 'none',
-                            outline: 'none',
-                            color: 'var(--bone)',
-                            fontFamily: 'var(--font-body)',
-                            fontSize: 16,
+                            minWidth: 0,
+                            minHeight: 44,
+                            border: 0,
+                            outline: 0,
+                            background: 'transparent',
+                            font: '16px var(--font-body)',
+                            color: 'var(--forest)',
                         }}
                     />
+                    {loading && (
+                        <button
+                            type="button"
+                            aria-label="Stop answer"
+                            onClick={stop}
+                            style={{
+                                flex: 'none',
+                                width: 44,
+                                height: 44,
+                                borderRadius: '50%',
+                                border: '1px solid rgba(18,53,42,.15)',
+                                background: 'var(--white)',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                            }}
+                        >
+                            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
+                                <rect x="1" y="1" width="10" height="10" rx="2" fill="#12352A" />
+                            </svg>
+                        </button>
+                    )}
                     <button
-                        className="send-btn"
-                        onClick={handleSend}
-                        disabled={loading}
+                        type="submit"
+                        className="cta"
+                        disabled={loading || !input.trim()}
                         style={{
-                            fontFamily: 'var(--font-mono)',
-                            fontSize: 12,
-                            color: 'var(--indigo)',
-                            background: 'none',
-                            border: 'none',
-                            cursor: loading ? 'default' : 'pointer',
-                            opacity: loading ? 0.5 : 1,
+                            flex: 'none',
+                            minHeight: 44,
+                            padding: '0 20px',
+                            borderRadius: 22,
+                            border: 0,
+                            font: '600 13px var(--font-mono)',
+                            cursor: loading || !input.trim() ? 'default' : 'pointer',
+                            opacity: loading || !input.trim() ? 0.55 : 1,
                         }}
                     >
                         send →
                     </button>
-                </div>
+                </form>
+                <p style={{ margin: '10px 0 0', textAlign: 'center', font: '11px var(--font-mono)', color: 'var(--muted)' }}>
+                    answers come only from Anas&apos;s documents · guarded in and out
+                </p>
             </div>
-
         </div>
-</section>
-);
+    );
 }
