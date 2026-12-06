@@ -27,6 +27,8 @@ export type ChatMessage = {
     role: 'user' | 'agent';
     content: string;
     trace?: Trace;
+    /** Suggested next questions sent by the backend after this answer. */
+    followups?: string[];
     /** UI-only: how an agent reply ended when it didn't finish normally. */
     status?: 'stopped' | 'error';
 };
@@ -42,20 +44,12 @@ const SEED_MESSAGES: ChatMessage[] = [
     },
 ];
 
+/** Starter chips, shown only before the first question. */
 const SUGGESTED_PROMPTS = [
     "Who's Anas and why should we hire him?",
-    'What projects has Anas built?',
-    "What's Anas's best project?",
-    "What are Anas's teamwork achievements?",
-];
-
-/** Follow-up chips offered under the latest answer (already-asked ones are skipped). */
-const FOLLOW_UPS = [
-    'How are answers evaluated?',
-    'Why two tools, not one?',
+    "What's his best project?",
     'What did he build at Sanntra?',
     'How does this agent work?',
-    ...SUGGESTED_PROMPTS,
 ];
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
@@ -142,6 +136,13 @@ export function ChatShell() {
                                 m.id === agentMsgId ? { ...m, content: m.content + event.content } : m
                             )
                         );
+                    } else if (event.type === 'followups') {
+                        const items = Array.isArray(event.items)
+                            ? event.items.filter((q: unknown): q is string => typeof q === 'string' && q.trim() !== '')
+                            : [];
+                        setMessages((prev) =>
+                            prev.map((m) => (m.id === agentMsgId ? { ...m, followups: items } : m))
+                        );
                     } else if (event.type === 'trace') {
                         if (!event.retrieved_from) continue;
                         setMessages((prev) =>
@@ -190,13 +191,13 @@ export function ChatShell() {
     }
 
     const last = messages[messages.length - 1];
-    const asked = new Set(messages.filter((m) => m.role === 'user').map((m) => m.content));
+    const hasAsked = messages.some((m) => m.role === 'user');
     const chips =
         loading || last?.role !== 'agent' || last.status === 'error'
             ? []
-            : messages.length === 1
-                ? SUGGESTED_PROMPTS
-                : FOLLOW_UPS.filter((q) => !asked.has(q)).slice(0, 3);
+            : hasAsked
+                ? last.followups ?? []
+                : SUGGESTED_PROMPTS;
 
     return (
         <div
