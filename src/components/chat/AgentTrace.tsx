@@ -13,6 +13,29 @@ const WARN = '#F2C27B';
 const GUARDRAIL_PREFIX = 'I can only answer questions about Anas';
 const RATE_LIMIT_PREFIX = "You've hit the message limit";
 
+/** Which canned reply (if any) the backend sent instead of running the agent. */
+function cannedKind(m: ChatMessage): 'blocked' | 'limited' | null {
+    const text = m.content.trimStart();
+    if (text.startsWith(GUARDRAIL_PREFIX)) return 'blocked';
+    if (text.startsWith(RATE_LIMIT_PREFIX)) return 'limited';
+    return null;
+}
+
+/** One plain-language line describing how an answer was produced, for the collapsed trace. */
+export function traceSummary(m: ChatMessage, streaming: boolean): { mark: string; text: string; pending?: boolean } {
+    if (m.status === 'error') return { mark: '✕', text: "Couldn't reach the agent" };
+    const kind = cannedKind(m);
+    if (kind === 'blocked') return { mark: '✕', text: 'Outside what I can answer' };
+    if (kind === 'limited') return { mark: '', text: 'Busy — try again shortly' };
+    if (streaming) return { mark: '…', text: m.content ? 'Writing the answer' : 'Thinking', pending: true };
+    if (m.status === 'stopped') return { mark: '■', text: 'Stopped' };
+
+    const docs = new Set((m.trace?.sources ?? []).map((s) => s.title)).size;
+    const elapsed = typeof m.trace?.elapsed === 'number' ? ` · ${m.trace.elapsed.toFixed(1)}s` : '';
+    const from = docs > 0 ? ` from ${docs} of Anas's document${docs === 1 ? '' : 's'}` : '';
+    return { mark: '✓', text: `Answered${from}${elapsed}` };
+}
+
 /**
  * The backend currently sends one `trace` event (sources + elapsed) rather than per-step
  * events, so the timeline is derived from what the message already holds: whether output has
@@ -24,10 +47,9 @@ function deriveSteps(m: ChatMessage, streaming: boolean): Step[] {
         return [{ key: 'err', mark: '✕', markColor: '#FF8FA0', text: "couldn't reach the agent" }];
     }
 
-    const text = m.content.trimStart();
-    const blocked = text.startsWith(GUARDRAIL_PREFIX);
-    const limited = text.startsWith(RATE_LIMIT_PREFIX);
-    if (blocked || limited) {
+    const kind = cannedKind(m);
+    const blocked = kind === 'blocked';
+    if (kind) {
         return [
             blocked
                 ? { key: 'in', mark: '✕', markColor: WARN, text: 'input guardrail · blocked' }

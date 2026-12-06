@@ -9,7 +9,7 @@ import { useState, useEffect, useRef } from 'react';
 import type { FormEvent } from 'react';
 import { posthog } from '@/lib/posthog';
 import { useLenis } from '@/components/SmoothScroll';
-import { AgentTrace } from '@/components/chat/AgentTrace';
+import { AgentTrace, traceSummary } from '@/components/chat/AgentTrace';
 
 export type TraceSource = {
     title: string;
@@ -34,6 +34,7 @@ export type ChatMessage = {
 };
 
 const SEED_ID = '1';
+const TRACE_KEY = 'askanas:trace-open';
 
 const SEED_MESSAGES: ChatMessage[] = [
     {
@@ -59,6 +60,25 @@ export function ChatShell() {
     const [input, setInput] = useState('');
     const [loading, setLoading] = useState(false);
     const [openChip, setOpenChip] = useState<string | null>(null);
+    // Technical trace is hidden by default; once opened it stays open for the session.
+    const [traceOpen, setTraceOpen] = useState(false);
+    useEffect(() => {
+        try {
+            setTraceOpen(sessionStorage.getItem(TRACE_KEY) === '1');
+        } catch {
+            /* storage blocked: stay collapsed */
+        }
+    }, []);
+    function toggleTrace() {
+        setTraceOpen((open) => {
+            try {
+                sessionStorage.setItem(TRACE_KEY, open ? '0' : '1');
+            } catch {
+                /* storage blocked: still toggle for this page */
+            }
+            return !open;
+        });
+    }
     const abortRef = useRef<AbortController | null>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const lenis = useLenis();
@@ -290,7 +310,58 @@ export function ChatShell() {
                                 {isUser ? 'you' : 'askanas'}
                             </span>
 
-                            {showTrace && <AgentTrace message={m} streaming={streaming} />}
+                            {showTrace && (() => {
+                                const summary = traceSummary(m, streaming);
+                                return (
+                                    <div
+                                        style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            gap: 12,
+                                            flexWrap: 'wrap',
+                                            font: '13px var(--font-mono)',
+                                            color: 'var(--muted)',
+                                        }}
+                                    >
+                                        <span>
+                                            {summary.mark && (
+                                                <span
+                                                    aria-hidden="true"
+                                                    style={{
+                                                        color: 'var(--sage)',
+                                                        animation: summary.pending ? 'pulse 1.4s infinite' : undefined,
+                                                        display: 'inline-block',
+                                                    }}
+                                                >
+                                                    {summary.mark}
+                                                </span>
+                                            )}
+                                            {summary.mark && ' '}
+                                            {summary.text}
+                                        </span>
+                                        <button
+                                            type="button"
+                                            aria-expanded={traceOpen}
+                                            onClick={toggleTrace}
+                                            style={{
+                                                background: 'none',
+                                                border: 'none',
+                                                padding: '4px 0',
+                                                font: '12px var(--font-mono)',
+                                                color: 'var(--sage)',
+                                                cursor: 'pointer',
+                                                textDecoration: 'underline',
+                                                textUnderlineOffset: 3,
+                                            }}
+                                        >
+                                            {traceOpen ? 'hide ↑' : 'see how ↓'}
+                                        </button>
+                                    </div>
+                                );
+                            })()}
+
+                            {showTrace && traceOpen && <AgentTrace message={m} streaming={streaming} />}
 
                             {isUser ? (
                                 <div
@@ -333,7 +404,7 @@ export function ChatShell() {
                                 </div>
                             )}
 
-                            {sources.length > 0 && (
+                            {traceOpen && sources.length > 0 && (
                                 <div style={{ padding: '12px 14px', borderRadius: 12, background: 'var(--sand)' }}>
                                     <p
                                         style={{
