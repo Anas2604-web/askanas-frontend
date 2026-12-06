@@ -4,6 +4,7 @@ import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
+import rehypeSanitize from 'rehype-sanitize';
 import { useState, useEffect, useRef } from 'react';
 import type { FormEvent } from 'react';
 import { posthog } from '@/lib/posthog';
@@ -318,7 +319,7 @@ export function ChatShell() {
                                 >
                                     {m.content ? (
                                         <div className="markdown-content">
-                                            <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+                                            <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw, rehypeSanitize]}>
                                                 {m.content}
                                             </ReactMarkdown>
                                         </div>

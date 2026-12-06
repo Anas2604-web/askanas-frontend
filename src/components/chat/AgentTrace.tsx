@@ -7,6 +7,11 @@ type Step = { key: string; mark: string; markColor: string; text: string; pendin
 const OK = '#7FD1A0';
 const GO = '#9CC5AE';
 const DIM = '#A7B8AD';
+const WARN = '#F2C27B';
+
+/** Canned replies the backend sends instead of running the agent. */
+const GUARDRAIL_PREFIX = 'I can only answer questions about Anas';
+const RATE_LIMIT_PREFIX = "You've hit the message limit";
 
 /**
  * The backend currently sends one `trace` event (sources + elapsed) rather than per-step
@@ -17,6 +22,17 @@ const DIM = '#A7B8AD';
 function deriveSteps(m: ChatMessage, streaming: boolean): Step[] {
     if (m.status === 'error') {
         return [{ key: 'err', mark: '✕', markColor: '#FF8FA0', text: "couldn't reach the agent" }];
+    }
+
+    const text = m.content.trimStart();
+    const blocked = text.startsWith(GUARDRAIL_PREFIX);
+    const limited = text.startsWith(RATE_LIMIT_PREFIX);
+    if (blocked || limited) {
+        return [
+            blocked
+                ? { key: 'in', mark: '✕', markColor: WARN, text: 'input guardrail · blocked' }
+                : { key: 'in', mark: '✕', markColor: WARN, text: 'rate limited' },
+        ];
     }
 
     const started = m.content.length > 0 || !!m.trace;

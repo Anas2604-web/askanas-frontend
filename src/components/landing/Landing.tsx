@@ -52,6 +52,13 @@ export function Landing() {
         setPhase('intro');
     }, []);
 
+    // Wake the Render backend (it sleeps when idle) while the intro plays. Fire-and-forget.
+    useEffect(() => {
+        const api = process.env.NEXT_PUBLIC_API_URL;
+        if (!api) return;
+        fetch(`${api}/health`, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+    }, []);
+
     // Lock scrolling while the intro is on screen.
     useEffect(() => {
         if (phase !== 'intro' && phase !== 'exit') return;
